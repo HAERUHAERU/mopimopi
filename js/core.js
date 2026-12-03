@@ -495,6 +495,13 @@ function Person(e, p) {
     var astPetsList = ["지상의 별", "アーサリースター", "地星", "Earthly Star", "Étoile terrestre", "Irdischer Stern"];
     var whmPetsList = ["Liturgic Bell", "liturgic bell", "リタージー・オブ・ベル", "Tintinnabule", "tintinnabule", "Glockenspiel", "예배종", "礼仪之铃"];
     var sgePetsList = ["ペプシス", "Pepsis", "소화 작용", "消化"];
+    // Traditional Chinese (TC) client
+    smnPetsList.push("卡邦庫爾-綠寶石", "卡邦庫爾-黃寶石", "卡邦庫爾-紅寶石", "迦樓羅-艾基", "伊弗利特-艾基", "泰坦-艾基",
+        "亞靈神巴哈姆特", "亞靈神鳳凰", "紅晶伊弗利特", "黃晶泰坦", "綠晶迦樓羅", "伊弗利特-紅寶石", "泰坦-黃寶石",
+        "迦樓羅-綠寶石", "卡邦庫爾", "烈日巴哈姆特");
+    mchPetsList.push("車型浮游砲塔", "象型浮游砲塔", "后型自走人偶");
+    schPetsList.push("熾天使");
+    whmPetsList.push("禮儀之鈴");
 
     var petsName = this.name.split(' (')[0];
     if (this.Class == "") {

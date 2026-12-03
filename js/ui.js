@@ -338,10 +338,8 @@ function duCheckMsg(flag, tab1, tab2) {
         tmp += obj.dr[flag + '_M'].tt[lang] + l.msg.comma.m[lang]
     if (init.q[flag + '_C'] == 1)
         tmp += obj.dr[flag + '_C'].tt[lang] + l.msg.comma.m[lang]
-    if (lang == 'JP')
-        tmp = tmp.slice(0, -1)
-    else
-        tmp = tmp.slice(0, -2)
+    // cut the separator added last (", " for most languages, one character for "、" and "，")
+    tmp = tmp.slice(0, -l.msg.comma.m[lang].length)
 
     $('li#' + flag + 'filter .gVal').text(tmp)
     if (init.q.preview) {
