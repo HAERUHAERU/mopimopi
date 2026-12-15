@@ -10,7 +10,7 @@ const MENU_HEIGHT = '23.8rem'; // 드롭다운 메뉴 항목이 5개보다 많�
 const MENU_VISIBLE_ITEMS = 5;
 
 let settings = {}; // 저장된 설정 (Mopi2_HAERU)
-let lang = null; // 화면 언어 (KR · JP · EN · DE · FR · CN)
+let lang = null; // 화면 언어 (KR · JP · EN · DE · FR · CN · ES)
 let view = 'main'; // main · history · settings. 미리보기를 잠깐 다시 그릴 때 preview24 · ani
 let backTarget = ['Back', 'main']; // 설정 화면 뒤로 버튼이 실행할 명령
 let autoHideTimer = 0;

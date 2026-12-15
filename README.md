@@ -34,7 +34,7 @@ https://haeruhaeru.github.io/mopimopi/
 - **전투 기록 · 캡처 · 전투 종료** 버튼
 - **오버레이**: 해상도, 대기 모드(자동 숨김), 배경 이미지
 - **관리 도구**: 백업 · 복원 · 초기화, 설정을 글로 복사해 다른 사람과 공유
-- 6개 언어: 한국어 · 日本語 · English · Deutsch · Français · 中文
+- 7개 언어: 한국어 · 日本語 · English · Deutsch · Français · 中文 · Español
 - 설정은 브라우저(`localStorage`)에 저장돼요
 
 ## 유지보수
@@ -51,7 +51,7 @@ https://haeruhaeru.github.io/mopimopi/
 | `js/settings.js` | 설정 화면 (목록 · 탭 · 드롭다운 · 미리보기 · 공유) |
 | `js/dom.js` | 작은 화면 도우미 (선택 · 나타나기/사라지기) |
 | `js/init.js` | 설정 기본값 |
-| `js/lang.js` · `js/dic.js` | 메뉴 정의와 문구 (6개 언어) |
+| `js/lang.js` · `js/dic.js` | 메뉴 정의와 문구 (7개 언어) |
 | `js/core.js` | 공용 코어와 연결, 미리보기 데이터 |
 | `css/mopimopi.css` | 모양 |
 | `shared/` | HaeruBoard에서 복사한 직업 데이터 · 아이콘 · 공용 코어 · 글꼴 |
