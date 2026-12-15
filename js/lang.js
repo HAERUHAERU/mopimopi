@@ -35,6 +35,16 @@ l = {
         tip: perLang((code) => '[OFFICIAL] ' + versionText(code) + (code == 'KR' ? ' / 해루@모그리' : ' / HAERU@Moogle (KR)')),
         update: noticeRows([
             ['2026-12-15', {
+                KR: '적 · NPC(예: Omega Jammer)가 DPS로 표시되던 문제 수정 (GitHub @MiguelArieiro 님 제보)',
+                JP: '敵・NPC（例：Omega Jammer）がDPSとして表示される問題を修正（GitHub @MiguelArieiro さんの報告）',
+                EN: 'Fixed enemies and NPCs (e.g. Omega Jammer) being listed as DPS (reported by @MiguelArieiro on GitHub)',
+                FR: 'Correction des ennemis et PNJ (ex. Omega Jammer) affichés comme DPS (signalé par @MiguelArieiro sur GitHub)',
+                DE: 'Gegner und NPCs (z. B. Omega Jammer) werden nicht mehr als DPS angezeigt (gemeldet von @MiguelArieiro auf GitHub)',
+                CN: '修复敌人和 NPC（例如Omega Jammer）被显示为 DPS 的问题（由 GitHub 用户 @MiguelArieiro 报告）',
+                ES: 'Corregido que enemigos y PNJ (p. ej. Omega Jammer) aparecieran como DPS (reportado por @MiguelArieiro en GitHub)',
+                TW: '修正敵人與 NPC（例如Omega Jammer）被顯示為 DPS 的問題（由 GitHub 使用者 @MiguelArieiro 回報）',
+            }],
+            ['2026-12-15', {
                 KR: '공지사항 숨기기 옵션 추가: 설정 › 오버레이 (GitHub @roman-node 님 요청)',
                 JP: 'お知らせを非表示にするオプションを追加：設定 › オーバーレイ（GitHub @roman-node さんのリクエスト）',
                 EN: 'Added an option to hide this notice: Settings › Overlay (requested by @roman-node on GitHub)',
