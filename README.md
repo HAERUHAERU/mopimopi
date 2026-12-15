@@ -1,5 +1,7 @@
 # MopiMopi
 
+<img width="404" height="216" alt="image" src="https://github.com/user-attachments/assets/ed545e52-baf8-4f54-8e8b-d6e92f4cd976" />
+
 **한국어** | [English](./README.en.md)
 
 파이널판타지 14용 ACT OverlayPlugin 미터기 스킨입니다.
