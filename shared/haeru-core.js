@@ -261,6 +261,10 @@ const HaeruCore = (() => {
    * - combatKey: 같은 전투인지 구별하는 키
    * - combatants: { 키: { key, name, job, cls, role, isPet, owner, own, total } }
    *   own: 자기 값, total: 자기 + 소환수 값 (소환수 합산을 켰을 때 쓴다. 소환수 자신은 own과 같다)
+   *
+   * 직업이 없고 소환수도 아닌 전투원은 넣지 않는다: 적 · NPC(예: Omega Jammer)와 전투 직후 직업이 아직 안 정해진 사람.
+   * 표 · 순위 어디에도 나오지 않는다 (사람은 직업이 정해지면 바로 나온다). 소환수의 주인이면 사람이라 남긴다.
+   * 비율은 전투 전체 값(Encounter)으로 나누므로 바뀌지 않는다. HaeruBoard core/parser.ts parseCombatData와 같은 규칙
    */
   const analyze = (data) => {
     const raw = data.Combatant ?? {};
@@ -276,8 +280,10 @@ const HaeruCore = (() => {
       enchps: num(e.enchps),
     };
     const who = identify(raw);
+    const owners = new Set(Object.values(who).filter((w) => w.isPet).map((w) => w.owner));
     const combatants = {};
     for (const key of Object.keys(raw)) {
+      if (who[key].job === UNKNOWN && !owners.has(key)) continue;
       const own = readStats(raw[key]);
       combatants[key] = { key, name: raw[key].name || key, ...who[key], own, total: { ...own } };
     }

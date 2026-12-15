@@ -8,7 +8,8 @@ let preview24HPS = null;
 let myName = '';
 const sortKey = 'encdps';
 
-// 공용 코어 역할 → 모피모피 역할 이름 (설정 · 색상 키). ETC는 리미트 브레이크 · 주인을 모르는 소환수 (DPS 칸에 보인다)
+// 공용 코어 역할 → 모피모피 역할 이름 (설정 · 색상 키). ETC는 리미트 브레이크 · 주인을 모르는 소환수 (DPS 칸에 보인다).
+// 직업이 없는 적 · NPC는 공용 코어(analyze)가 처음부터 빼고 넘긴다
 const ROLE_NAME = {
     TANK: 'Tanker',
     HEALER: 'Healer',
@@ -33,9 +34,7 @@ class Person {
         this.Class = c.cls;
         this.petOwner = c.owner;
         this.isPet = c.isPet;
-        // 직업이 없는 전투원(적 · NPC · 전투 직후 직업이 아직 안 정해진 사람)은 어느 역할에도 넣지 않는다:
-        // 역할 거르기(isListed)에 걸리지 않아 표에 나오지 않는다. 사람은 직업이 정해지면 바로 나온다
-        this.role = c.job === HaeruCore.UNKNOWN ? 'ETC' : ROLE_NAME[c.role] || 'DPS';
+        this.role = ROLE_NAME[c.role] || 'DPS';
         this.isLower = !!(jobMeta && jobMeta.baseJob);
         this.rank = 0;
         this.maxdamage = 0;

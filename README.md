@@ -1,9 +1,11 @@
 # MopiMopi
 
+**한국어** | [English](./README.en.md)
+
 파이널판타지 14용 ACT OverlayPlugin 미터기 스킨입니다.
 DPS · HPS 표를 원하는 대로 꾸며 쓸 수 있게, 거의 모든 것을 설정으로 바꿀 수 있어요.
 
-> 🚀 더 많은 기능이 필요하다면, 해루의 **[HaeruBoard](https://haeruhaeru.github.io/HaeruBoard/)** 오버레이 스킨을 사용해보세요.
+> 🚀 더 많은 기능이 필요하다면, 해루의 **[HaeruBoard](https://github.com/HAERUHAERU/HaeruBoard)** 오버레이 스킨을 사용해보세요.
 
 ## 설치 방법
 
@@ -14,13 +16,15 @@ ACT에 [OverlayPlugin](https://github.com/OverlayPlugin/OverlayPlugin)이 설치
 3. **프리셋**에서 **MopiMopi** 선택
 4. **확인**
 
-영문 OverlayPlugin에서는 **New** → **Name** → **Preset**: MopiMopi → **OK** 입니다.
+영문 OverlayPlugin에서는 **New** → **Name** → **Preset**: MopiMopi → **OK** 입니다. 영어 안내는 [English](./README.en.md)를 보세요.
 
 프리셋 대신 직접 추가하려면 프리셋은 **커스텀**(Custom), 유형은 **MiniParse**로 고르고 **URL**에 아래 주소를 넣으세요.
 
 ```
 https://haeruhaeru.github.io/mopimopi/
 ```
+
+모피모피는 OverlayPlugin에서만 동작합니다. 따로 설치하는 ACTWebSocket 플러그인은 지원하지 않습니다.
 
 ## 업데이트 후 화면이 이상하면
 
@@ -32,7 +36,7 @@ https://haeruhaeru.github.io/mopimopi/
 - **디자인**: 글꼴, 색, 불투명도, 크기, 열마다 정렬 · 여백 · 너비, 모서리, 막대 모양 · 움직임
 - **레이드 모드**: 인원이 많으면 24인 표로 바꿔 보여 줘요
 - **전투 기록 · 캡처 · 전투 종료** 버튼
-- **오버레이**: 해상도, 대기 모드(자동 숨김), 배경 이미지
+- **오버레이**: 해상도, 대기 모드(자동 숨김), 공지사항 숨기기, 배경 이미지
 - **관리 도구**: 백업 · 복원 · 초기화, 설정을 글로 복사해 다른 사람과 공유
 - 8개 언어: 한국어 · 日本語 · English · Deutsch · Français · 简体中文 · 繁體中文 · Español
 - 설정은 브라우저(`localStorage`)에 저장돼요
@@ -56,19 +60,17 @@ https://haeruhaeru.github.io/mopimopi/
 | `css/mopimopi.css` | 모양 |
 | `shared/` | HaeruBoard에서 복사한 직업 데이터 · 아이콘 · 공용 코어 · 글꼴 |
 
-## 라이선스 · License
+## 라이선스
 
 [MIT](LICENSE). 자유롭게 쓰고 고치고 배포할 수 있습니다. 저작권 표시와 라이선스 문구만 남겨 주세요.
-You may use, modify and redistribute it freely under the [MIT License](LICENSE); please keep the copyright and license notice.
 
-다음 파일은 MIT가 아니라 각자의 라이선스를 따릅니다 · These bundled files keep their own licenses:
+다음 파일은 MIT가 아니라 각자의 라이선스를 따릅니다.
 
-| 파일 · File | 라이선스 · License |
+| 파일 | 라이선스 |
 | --- | --- |
-| `js/jscolor.js` | [jscolor](https://jscolor.com) — GPL-3.0 (or jscolor's commercial license) |
-| `font/DS-DIGIB.*` | DS-Digital font by Dusit Supasawat — its author's license |
+| `js/jscolor.js` | [jscolor](https://jscolor.com) — GPL-3.0 (또는 jscolor 상용 라이선스) |
+| `font/DS-DIGIB.*` | DS-Digital 글꼴 (Dusit Supasawat) — 만든 사람의 라이선스 |
 | `shared/fonts/material-icons.*` | Apache-2.0 (`shared/fonts/LICENSE-material-icons.txt`) |
 | `shared/fonts/roboto-condensed*` | SIL Open Font License 1.1 (`shared/fonts/LICENSE-roboto-condensed.txt`) |
 
 FINAL FANTASY XIV의 이름 · 직업 아이콘 등 게임 관련 자료의 권리는 SQUARE ENIX에 있으며 MIT 라이선스 대상이 아닙니다.
-FINAL FANTASY XIV names, job icons and other game assets are © SQUARE ENIX CO., LTD. and are not covered by the MIT License.
