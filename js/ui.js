@@ -198,6 +198,9 @@ function hideToast() {
     fadeOut(dom.toast, FADE_MS);
 }
 
+/** 첫 화면 공지사항을 숨기는가 (설정 › 오버레이 › 공지사항 숨기기). 숨기면 대기 모드로 숨긴 것처럼 헤더만 보인다 */
+const noticeHidden = () => settings.q.hideNotice == 1;
+
 /**
  * 자동 숨김: 전투가 끝나고(또는 전투 전) 설정한 분이 지나면 표를 숨긴다. 화면을 누르면 다시 보이고 시간을 다시 잰다.
  * 전투 중에는 숨기지 않는다
@@ -206,8 +209,14 @@ function hiddenTable() {
     clearTimeout(autoHideTimer);
     dom.toast.classList.remove('on');
     fadeOut(dom.toast);
-    if (!settings.q.autoHide || view == 'settings') return;
+    if (view == 'settings') return;
     const panel = view == 'history' ? 'div[name=history]' : lastCombat != null ? 'div[name=main]' : 'div[name=notice]';
+    // 공지사항을 숨겼으면 처음부터 대기 모드로 숨긴 모양 (잴 시간도 없다)
+    if (panel == 'div[name=notice]' && noticeHidden()) {
+        fadeOut(panel);
+        return;
+    }
+    if (!settings.q.autoHide) return;
     if (lastCombat != null && String(lastCombat.isActive) == 'true') {
         if (view == 'history') fadeOut(panel);
         else fadeIn(panel);
@@ -364,7 +373,7 @@ function goHome() {
     scrollMemory.old = 0;
     scrollMemory.pre = 0;
     fadeOut('[name=history], [name=settings]');
-    fadeIn(lastCombat != null ? '[name=main]' : 'nav[name=main], [name=notice]');
+    fadeIn(lastCombat != null ? '[name=main]' : noticeHidden() ? 'nav[name=main]' : 'nav[name=main], [name=notice]');
     if (settings.q.arrow) dom.wrap.style.backgroundImage = HANDLE_IMAGE;
     ctrlPreview(0);
     saveSettings();

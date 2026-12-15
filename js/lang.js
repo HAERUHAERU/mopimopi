@@ -35,6 +35,16 @@ l = {
         tip: perLang((code) => '[OFFICIAL] ' + versionText(code) + (code == 'KR' ? ' / 해루@모그리' : ' / HAERU@Moogle (KR)')),
         update: noticeRows([
             ['2026-12-15', {
+                KR: '공지사항 숨기기 옵션 추가: 설정 › 오버레이 (GitHub @roman-node 님 요청)',
+                JP: 'お知らせを非表示にするオプションを追加：設定 › オーバーレイ（GitHub @roman-node さんのリクエスト）',
+                EN: 'Added an option to hide this notice: Settings › Overlay (requested by @roman-node on GitHub)',
+                FR: 'Ajout d\'une option pour masquer les annonces : Paramètres › Overlay (demandé par @roman-node sur GitHub)',
+                DE: 'Option zum Ausblenden der Hinweise hinzugefügt: Einstellungen › Overlay (gewünscht von @roman-node auf GitHub)',
+                CN: '新增隐藏公告选项：设置 › Overlay（由 GitHub 用户 @roman-node 提出）',
+                ES: 'Se ha añadido una opción para ocultar los avisos: Ajustes › Overlay (solicitado por @roman-node en GitHub)',
+                TW: '新增隱藏公告選項：設定 › Overlay（由 GitHub 使用者 @roman-node 提出）',
+            }],
+            ['2026-12-15', {
                 KR: '전투 시간이 1초씩 고르게 흐르도록 개선 (GitHub @kira81817 님 제안)',
                 JP: '戦闘時間が1秒ずつなめらかに進むよう改善（GitHub @kira81817 さんの提案）',
                 EN: 'Combat timer now ticks smoothly, one second at a time (suggested by @kira81817 on GitHub)',
@@ -3474,6 +3484,31 @@ l = {
             max: 30,
             i: "access_alarm",
             e: "li_slider",
+            ul: 0
+        },
+        hideNotice: {
+            tt: {
+                KR: "공지사항 숨기기",
+                JP: "お知らせを非表示",
+                EN: "Hide Notice",
+                FR: "Masquer les annonces",
+                DE: "Hinweise ausblenden",
+                CN: "隐藏公告",
+                ES: "Ocultar avisos",
+                TW: "隱藏公告",
+            },
+            m: {
+                KR: "첫 화면에서 공지사항 없이 헤더만 표시 (대기 모드와 같은 모양)",
+                JP: "開始画面でお知らせを表示せず、ヘッダーのみ表示（待機モードと同じ表示）",
+                EN: "Show only the header on the start screen, as in Standby Mode",
+                FR: "N\'afficher que l\'en-tête sur l\'écran d\'accueil, comme en mode veille",
+                DE: "Auf dem Startbildschirm nur die Kopfzeile anzeigen, wie im Standby",
+                CN: "开始画面不显示公告，仅显示标题栏（与待机模式相同）",
+                ES: "Mostrar solo la cabecera en la pantalla de inicio, como en el modo en espera",
+                TW: "開始畫面不顯示公告，僅顯示標題列（與待機模式相同）",
+            },
+            i: "announcement",
+            e: "li_2line_checkbox_normal",
             ul: 0
         },
         overlayBg: {

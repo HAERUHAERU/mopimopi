@@ -267,7 +267,7 @@ function duCheckMsg(flag, page, tab) {
 // ── 설정 공유 ─────────────────────────────────────────────────
 
 /** 다른 사람과 나눌 설정: 디자인 값만 (언어 · 글꼴 · 배경 그림 · 화면 동작 같은 개인 설정은 뺀다) */
-const PERSONAL_KEYS = ['Lang', 'fTime', 'fTarget', 'fRPS', 'fHd', 'fBody', 'resolution', 'overlayBg', 'overlayBgImg', 'overlayBgSize', 'overlayBgRepeat', 'backupDate', 'autoHide', 'tooltips', 'toast', 'keyboard', 'preview', 'preview24', 'swap', 'hideName', 'pets', 'view24', 'view24_Number'];
+const PERSONAL_KEYS = ['Lang', 'fTime', 'fTarget', 'fRPS', 'fHd', 'fBody', 'resolution', 'overlayBg', 'overlayBgImg', 'overlayBgSize', 'overlayBgRepeat', 'backupDate', 'autoHide', 'hideNotice', 'tooltips', 'toast', 'keyboard', 'preview', 'preview24', 'swap', 'hideName', 'pets', 'view24', 'view24_Number'];
 
 function createKeys() {
     // 저장된 순서 그대로 (q · Color · Range)
