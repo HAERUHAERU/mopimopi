@@ -3,10 +3,12 @@
  *
  * 원본: HaeruBoard/skins/shared/haeru-core.js
  * 스킨의 shared/ 폴더는 HaeruBoard에서 `pnpm skins:sync`로 덮어쓴다. 스킨 쪽에서 고치지 말 것.
- * 이 파일보다 먼저 shared/jobs.js(직업 정보, roleMap.ts에서 만든 것)와 OverlayPlugin common.js를 불러야 한다.
+ * 이 파일보다 먼저 shared/jobs.js(직업 정보, roleMap.ts에서 만든 것) · shared/combat-clock.js(화면용 전투 시간, combatClock.ts에서 만든 것)와
+ * OverlayPlugin common.js를 불러야 한다.
  *
  * 하는 일
  * - OverlayPlugin 이벤트 받기: CombatData, 내 캐릭터 이름(ChangePrimaryPlayer)
+ * - 전투 중 시간 표시: Encounter.duration을 1초씩 고르게 흐르는 값으로 바꿔 넘긴다 (combat-clock.js)
  * - 전투원 정체: 직업 코드, 색·역할을 정할 직업, 소환수와 주인
  * - 전투 값 계산: DPS · HPS · 비율 · 소환수 합산 (analyze), 화면에 쓸 숫자 반올림 (fixed)
  * - 직업 정보 · 아이콘 경로
@@ -25,6 +27,7 @@ const HaeruCore = (() => {
 
   const JOBS = typeof HAERU_JOBS !== 'undefined' ? HAERU_JOBS : {};
   const ROLE_COLORS = typeof HAERU_ROLE_COLORS !== 'undefined' ? HAERU_ROLE_COLORS : {};
+  const CLOCK = typeof HAERU_COMBAT_CLOCK !== 'undefined' ? HAERU_COMBAT_CLOCK : null;
   const ICON_DIR = './shared/job/';
 
   const PET = 'AVA';
@@ -312,14 +315,34 @@ const HaeruCore = (() => {
     };
   };
 
+  /**
+   * 전투 중 시간 표시. ACT의 duration은 게임 로그 시각으로 세어 1초마다 고르게 늘지 않는다 (건너뜀 · 멈춤 · 거꾸로).
+   * 전투 중에는 Encounter.duration을 PC 시계로 고르게 흐르는 값으로 바꾸고, 전투가 끝나면 ACT 값을 그대로 둔다.
+   * DURATION(초)과 DPS 계산에 쓰는 값은 바꾸지 않는다
+   */
+  const clock = CLOCK && CLOCK.createCombatClock();
+  const smoothDuration = (data) => {
+    const e = data && data.Encounter;
+    if (!clock || !e) return;
+    if (String(data.isActive) !== 'true') {
+      clock.reset();
+      return;
+    }
+    e.duration = CLOCK.formatCombatClock(clock.tick(num(e.DURATION), num(e.damage), Date.now()));
+  };
+
   /** OverlayPlugin 이벤트를 받기 시작한다. onCombatData(data)는 CombatData마다 불린다 */
   const start = (onCombatData) => {
+    const handle = (data) => {
+      smoothDuration(data);
+      onCombatData(data);
+    };
     addOverlayListener('ChangePrimaryPlayer', (e) => {
       if (e && typeof e.charName === 'string') myName = e.charName;
     });
-    addOverlayListener('CombatData', onCombatData);
+    addOverlayListener('CombatData', handle);
     startOverlayEvents();
-    if (ACTWS_SHIM.test((window.location && window.location.href) || '')) listenActwsShim(onCombatData);
+    if (ACTWS_SHIM.test((window.location && window.location.href) || '')) listenActwsShim(handle);
   };
 
   /**

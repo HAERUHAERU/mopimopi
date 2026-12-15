@@ -256,8 +256,8 @@ function duCheckMsg(flag, page, tab) {
     const filter = l[page]['tab_' + tab].inner[flag + 'filter'];
     const comma = l.msg.comma.m[lang];
     const names = ['_T', '_H', '_D', '_M', '_C'].filter((role) => settings.q[flag + role] == 1).map((role) => filter.dr[flag + role].tt[lang] + comma).join('');
-    // 끝의 쉼표를 뗀다 (일본어 쉼표는 한 글자)
-    setText(`li#${flag}filter .gVal`, names.slice(0, lang == 'JP' ? -1 : -2));
+    // 끝의 쉼표를 뗀다. 쉼표 길이는 언어마다 다르다 (한국어 ', ' 두 글자, 일본어 '、' · 중국어 '，' 한 글자)
+    setText(`li#${flag}filter .gVal`, names.slice(0, -comma.length));
     if (settings.q.preview) {
         update(previewDPS, previewHPS);
         resizeWindow(view);

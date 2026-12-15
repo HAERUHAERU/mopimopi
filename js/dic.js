@@ -6,7 +6,8 @@ d = {
         DE: "Fähigkeitsnamen",
         FR: "Nom de l'action",
         CN: "技能名",
-        ES: "Nombre de la acción"
+        ES: "Nombre de la acción",
+        TW: "技能名"
     },
     general: {
         KR: "일반",
@@ -15,7 +16,8 @@ d = {
         FR: "Général",
         DE: "Allgemeines",
         CN: "一般",
-        ES: "General"
+        ES: "General",
+        TW: "一般"
     },
     fullscreen: {
         KR: "전체 화면 모드<font class='ex'>　❙ 모바일</font>",
@@ -25,6 +27,7 @@ d = {
         DE: "Vollbild Modus<font class='ex'>　❙ Handy</font>",
         CN: "全屏模式<font class='ex'>　❙ 移动端</font>",
         ES: "Modo Pantalla completa<font class='ex'>　❙ Movil</font>",
+        TW: "全螢幕模式<font class='ex'>　❙ 行動裝置</font>",
     },
     More: {
         KR: '더보기',
@@ -34,6 +37,7 @@ d = {
         DE: 'Mehr',
         CN: "更多",
         ES: "Más",
+        TW: "更多",
     },
     Back: {
         KR: '뒤로',
@@ -43,6 +47,7 @@ d = {
         DE: 'Zurück',
         CN: "返回",
         ES: "Atras",
+        TW: "返回",
     },
     settings: {
         KR: "설정",
@@ -52,6 +57,7 @@ d = {
         DE: "Einstellungen",
         CN: "设置",
         ES: "Opciones",
+        TW: "設定",
     },
     Capture: {
         KR: "캡쳐<font class='ex'>　❙ PC, ACTWebSocket</font>",
@@ -61,6 +67,7 @@ d = {
         DE: "Screenshot<font class='ex'>　❙ PC, ACTWebSocket</font>",
         CN: "截图<font class='ex'>　❙ PC, ACTWebSocket</font>",
         ES: "Captura<font class='ex'>　❙ PC, ACTWebSocket</font>",
+        TW: "截圖<font class='ex'>　❙ PC, ACTWebSocket</font>",
     },
     Data: {
         KR: "데이터",
@@ -70,6 +77,7 @@ d = {
         DE: "Daten",
         CN: "数据",
         ES: "Datos",
+        TW: "資料",
     },
     int: {
         KR: "정수",
@@ -79,6 +87,7 @@ d = {
         DE: "Integer",
         CN: "整数",
         ES: "Entero",
+        TW: "整數",
     },
     float: {
         KR: "소수",
@@ -88,6 +97,7 @@ d = {
         DE: "Dezimal",
         CN: "小数",
         ES: "Decimal",
+        TW: "小數",
     },
     ".": {
         KR: ".",
@@ -97,6 +107,7 @@ d = {
         DE: ".",
         CN: ".",
         ES: ".",
+        TW: ".",
     },
     ",": {
         KR: ",",
@@ -106,6 +117,7 @@ d = {
         DE: ",",
         CN: ",",
         ES: ",",
+        TW: ",",
     },
     "_": {
         KR: "공백",
@@ -115,6 +127,7 @@ d = {
         DE: "Leerzeichen",
         CN: "空白",
         ES: "Espacio",
+        TW: "空白",
     },
     "'": {
         KR: "'",
@@ -124,6 +137,7 @@ d = {
         DE: "'",
         CN: "'",
         ES: "'",
+        TW: "'",
     },
     noUse: {
         KR: "사용 안 함",
@@ -133,6 +147,7 @@ d = {
         DE: "Deaktivieren",
         CN: "禁用",
         ES: "Desactivar",
+        TW: "停用",
     },
     1: {
         KR: '1',
@@ -142,6 +157,7 @@ d = {
         DE: '1',
         CN: "1",
         ES: "1",
+        TW: "1",
     },
     2: {
         KR: '2',
@@ -151,6 +167,7 @@ d = {
         DE: '2',
         CN: "2",
         ES: "2",
+        TW: "2",
     },
     dpsTable: {
         KR: "DPS 테이블",
@@ -160,6 +177,7 @@ d = {
         DE: "DPS Tabelle",
         CN: "DPS 表",
         ES: "Tabla de DPS",
+        TW: "DPS 表",
     },
     hpsTable: {
         KR: "HPS 테이블",
@@ -168,7 +186,8 @@ d = {
         FR: "Tableau HPS",
         DE: "HPS Tabelle",
         CN: "HPS 表",
-        ES: "Tabla de HPS"
+        ES: "Tabla de HPS",
+        TW: "HPS 表"
     },
     jobFilter: {
         KR: "직업 필터",
@@ -178,6 +197,7 @@ d = {
         DE: "Job Filter",
         CN: "职业过滤",
         ES: "Filtro de Job",
+        TW: "職業篩選",
     },
     filter_tank: {
         KR: "방어",
@@ -187,6 +207,7 @@ d = {
         DE: "Verteidiger",
         CN: "防护职业",
         ES: "Tanque",
+        TW: "防護職業",
     },
     filter_healer: {
         KR: "회복",
@@ -196,6 +217,7 @@ d = {
         DE: "Heiler",
         CN: "治疗职业",
         ES: "Sanador",
+        TW: "治療職業",
     },
     filter_DPS: {
         KR: "공격",
@@ -205,6 +227,7 @@ d = {
         DE: "Angreifer",
         CN: "进攻职业",
         ES: "DPS",
+        TW: "進攻職業",
     },
     filter_CL: {
         KR: "제작자 & 채집가",
@@ -214,6 +237,7 @@ d = {
         DE: "Handwerker & Sammler",
         CN: "能工巧匠 & 大地使者",
         ES: "Discipulo de la Mano/Tierra",
+        TW: "能工巧匠 & 大地使者",
     },
     filter_cbo: {
         KR: "초코보",
@@ -223,6 +247,7 @@ d = {
         DE: "Chocobo",
         CN: "陆行鸟",
         ES: "Chocobo",
+        TW: "陸行鳥",
     },
     caution_tt: {
         KR: "설정 전 주의사항",
@@ -232,6 +257,7 @@ d = {
         DE: "Erst alles genau durchlesen, dann Einstellungen vornehmen!",
         CN: "设置前的注意事项",
         ES: "Primero leeme",
+        TW: "設定前的注意事項",
     },
     caution_m1: {
         KR: '<br>키보드로 직접 입력 시,<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ 오버레이 관리자 ❯ 설정 ❯ <font class="ac"><b>키 입력 무시, 자동 숨기기(~~.exe)</b> 체크 해제</font> 필수입니다.',
@@ -241,6 +267,7 @@ d = {
         DE: '<br>Wenn du direkt schreiben möchtest, gehe wie folgt vor:,<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ Open Manager ❯ Preferences ❯ <font class="ac">DEAKTIVIERE <b>No Focus</b></font>',
         CN: '<br>在键盘输入的情况下，<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ Open Manager ❯ Preferences ❯ <font class="ac"><b>No Focus</b> 请取消勾选。</font>',
         ES: "<br>Para escribir directamente:<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ Open Manager ❯ Preferences ❯ <font class=\"ac\">DESMARCA <b>No Focus</b></font>",
+        TW: "<br>在鍵盤輸入的情況下，<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ Open Manager ❯ Preferences ❯ <font class=\"ac\"><b>No Focus</b> 請取消勾選。</font>",
     },
     caution_m2: {
         KR: '<br>키보드로 직접 입력 시,<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ 오버레이 관리자 ❯ 설정 ❯ <font class="ac"><b>키 입력 무시, 자동 숨기기(~~.exe)</b> 체크 해제</font> 필수입니다.<br><br><font class="ac">❖ 모바일 환경에서는 해당 기능을 지원하지 않습니다.<br>❖ 글꼴 이름만 입력합니다. (글꼴 스타일 제외)<br>❖ 글꼴 파일이 손상됐거나 글꼴 이름을 잘못 입력한 경우 기본값으로 적용합니다.</font>',
@@ -250,6 +277,7 @@ d = {
         DE: '<br>Wenn du direkt schreiben möchtest, gehe wie folgt vor:,<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ Open Manager ❯ Preferences ❯ <font class="ac">DEAKTIVIERE <b>No Focus</b></font><br><br><font class="ac">❖ Dieses Feature wird nicht in der mobilen Umgebung unterstützt.<br>❖ Nur den Schriftart-Namen eintragen. (AUSNAHME: Schriftstil)<br>❖ Falls die Datei der Schriftart beschädigt oder der Name falsch geschrieben ist, wird die Standard-Schriftart angewendet.</font>',
         CN: '<br>在键盘输入的情况下，<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ Open Manager ❯ Preferences ❯ <font class="ac"><b>No Focus</b> 请取消勾选。</font><br><br><font class="ac">❖ 移动端不支持此功能。<br>❖ 您只能输入字体名称。 (除字体样式外)<br>❖ 如果字体文损坏或者不存在，则使用默认字体。</font>',
         ES: "<br>Para escribir directamente:<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ Open Manager ❯ Preferences ❯ <font class=\"ac\">DESMARCA <b>No Focus</b></font><br><br><font class=\"ac\">❖ Esta función no está disponible en móviles.<br>❖ Escribe solo el nombre de la fuente (SALVO el estilo de fuente).<br>❖ Si el archivo de la fuente está dañado o el nombre es incorrecto, se usará la fuente predeterminada.</font>",
+        TW: "<br>在鍵盤輸入的情況下，<br>ACT ❯ Plugins ❯ ACTWebSocket ❯ Open Manager ❯ Preferences ❯ <font class=\"ac\"><b>No Focus</b> 請取消勾選。</font><br><br><font class=\"ac\">❖ 行動裝置不支援此功能。<br>❖ 只需輸入字型名稱（不含字型樣式）。<br>❖ 如果字型檔損壞或名稱輸入錯誤，則使用預設字型。</font>",
     },
     input_font: {
         m: {
@@ -260,6 +288,7 @@ d = {
             DE: "Schriftart-Namen",
             CN: "字体名字",
             ES: "Nombre de fuente",
+            TW: "字型名稱",
         },
         i: 'text_fields',
         e: 'li_text_inbtn',
@@ -273,6 +302,7 @@ d = {
         DE: "Navigationsleiste",
         CN: "导航",
         ES: "Naavegación",
+        TW: "導覽列",
     },
     navBg: {
         KR: "배경",
@@ -282,6 +312,7 @@ d = {
         DE: "Hintergrund",
         CN: "背景",
         ES: "Fondo",
+        TW: "背景",
     },
     pattern: {
         KR: "패턴",
@@ -291,6 +322,7 @@ d = {
         DE: "Muster",
         CN: "图案",
         ES: "Patrón",
+        TW: "圖案",
     },
     edge: {
         KR: "테두리",
@@ -300,6 +332,7 @@ d = {
         DE: "Rand",
         CN: "边框",
         ES: "Esquina",
+        TW: "邊框",
     },
     jobIcon: {
         KR: "아이콘<font class='ex'>　❙ 클래스 또는 직업</font>",
@@ -309,6 +342,7 @@ d = {
         DE: "Symbole<font class='ex'>　❙ Klassen/Job</font>",
         CN: "图标<font class='ex'>　❙ 玩家职业图标</font>",
         ES: "Icono<font class='ex'>　❙ Clase o Job</font>",
+        TW: "圖示<font class='ex'>　❙ 玩家職業圖示</font>",
     },
     rps: {
         KR: "데이터",
@@ -318,6 +352,7 @@ d = {
         DE: "Daten",
         CN: "数据",
         ES: "Datos",
+        TW: "資料",
     },
     table: {
         KR: "테이블",
@@ -327,6 +362,7 @@ d = {
         DE: "Tabellen",
         CN: "表",
         ES: "Tabla",
+        TW: "表格",
     },
     graph: {
         KR: "그래프",
@@ -336,6 +372,7 @@ d = {
         DE: "Graphen",
         CN: "图表",
         ES: "Grafico",
+        TW: "圖表",
     },
     time: {
         KR: "시간",
@@ -345,6 +382,7 @@ d = {
         DE: "Zeit",
         CN: "时间",
         ES: "Tiempo",
+        TW: "時間",
     },
     target: {
         KR: "대상",
@@ -354,6 +392,7 @@ d = {
         DE: "Ziel",
         CN: "目标",
         ES: "Objetivo",
+        TW: "目標",
     },
     icon: {
         KR: "아이콘",
@@ -363,6 +402,7 @@ d = {
         DE: "Symbole",
         CN: "图标",
         ES: "Icono",
+        TW: "圖示",
     },
     header: {
         KR: "헤더",
@@ -372,6 +412,7 @@ d = {
         DE: "Kopf",
         CN: "头部",
         ES: "Cabecera",
+        TW: "表頭",
     },
     headerText: {
         KR: "헤더 글자",
@@ -381,6 +422,7 @@ d = {
         DE: "Text auf den Kopf",
         CN: "头部文字",
         ES: "Texto de cabecera",
+        TW: "表頭文字",
     },
     body: {
         KR: "바디",
@@ -390,6 +432,7 @@ d = {
         DE: "Hauptteil",
         CN: "主体",
         ES: "Cuerpo",
+        TW: "表身",
     },
     line_ho: {
         KR: "구분선<font class='ex'>　❙ 가로</font>",
@@ -399,6 +442,7 @@ d = {
         DE: "Trennlinien<font class='ex'>　❙ Horizontal</font>",
         CN: "分界线<font class='ex'>　❙ 横</font>",
         ES: "Lineas de division<font class='ex'>　❙ Horizontal</font>",
+        TW: "分隔線<font class='ex'>　❙ 水平</font>",
     },
     line_ve: {
         KR: "구분선<font class='ex'>　❙ 세로</font>",
@@ -408,6 +452,7 @@ d = {
         DE: "Trennlinien<font class='ex'>　❙ Vertical</font>",
         CN: "分界线<font class='ex'>　❙ 竖</font>",
         ES: "Lineas de division<font class='ex'>　❙ Vertical</font>",
+        TW: "分隔線<font class='ex'>　❙ 垂直</font>",
     },
     bodyYOU: {
         KR: "배경<font class='ex'>　❙ 내 캐릭터 </font>",
@@ -417,6 +462,7 @@ d = {
         DE: "Hintergrund<font class='ex'>　❙ Eigenen Charakter</font>",
         CN: "背景<font class='ex'>　❙ 自己角色 </font>",
         ES: "Fondo<font class='ex'>　❙ Mi personaje</font>",
+        TW: "背景<font class='ex'>　❙ 自己角色 </font>",
     },
     bodyOther: {
         KR: "배경<font class='ex'>　❙ 타 캐릭터</font>",
@@ -426,6 +472,7 @@ d = {
         DE: "Hintergrund<font class='ex'>　❙ Andere Charaktere</font>",
         CN: "背景<font class='ex'>　❙ 其他角色 </font>",
         ES: "Fondo<font class='ex'>　❙ Otro personaje</font>",
+        TW: "背景<font class='ex'>　❙ 其他角色 </font>",
     },
     itYOU: {
         KR: "아이콘, 글자<font class='ex'>　❙ 내 캐릭터</font>",
@@ -434,7 +481,8 @@ d = {
         FR: "Icône, Text<font class='ex'>　❙ Mon personnage</font>",
         DE: "Symbole, Text<font class='ex'>　❙ Eigenen Charakter</font>",
         CN: "图标，文字<font class='ex'>　❙ 自己角色</font>",
-        ES: "Icono, Texto<font class='ex'>　❙ Mi personaje</font>"
+        ES: "Icono, Texto<font class='ex'>　❙ Mi personaje</font>",
+        TW: "圖示、文字<font class='ex'>　❙ 自己角色</font>"
     },
     itOther: {
         KR: "아이콘, 글자<font class='ex'>　❙ 타 캐릭터</font>",
@@ -443,7 +491,8 @@ d = {
         FR: "Icône, Text<font class='ex'>　❙ Autre personnage</font>",
         DE: "Symbole, Text<font class='ex'>　❙ Andere Charaktere</font>",
         CN: "图标，文字<font class='ex'>　❙ 其他角色</font>",
-        ES: "Icono, Texto<font class='ex'>　❙ Otro personaje</font>"
+        ES: "Icono, Texto<font class='ex'>　❙ Otro personaje</font>",
+        TW: "圖示、文字<font class='ex'>　❙ 其他角色</font>"
     },
     radius: {
         tt: {
@@ -454,6 +503,7 @@ d = {
             DE: "Radius",
             CN: "半径",
             ES: "Radio",
+            TW: "半徑",
         },
         min: 0,
         max: 50,
@@ -470,6 +520,7 @@ d = {
             DE: "Oben-Links",
             CN: "左上",
             ES: "Superior-izquierda",
+            TW: "左上",
         },
         i: "looks_one",
         e: "li_checkbox",
@@ -484,6 +535,7 @@ d = {
             DE: "Oben-Rechts",
             CN: "右上",
             ES: "Superior-derecha",
+            TW: "右上",
         },
         i: "looks_two",
         e: "li_checkbox",
@@ -498,6 +550,7 @@ d = {
             DE: "Unten-Links",
             CN: "左下",
             ES: "Abajo-izquierda",
+            TW: "左下",
         },
         i: "looks_3",
         e: "li_checkbox",
@@ -512,6 +565,7 @@ d = {
             DE: "Unten-Rechts",
             CN: "右下",
             ES: "Abajo-derecha",
+            TW: "右下",
         },
         i: "looks_4",
         e: "li_checkbox",
@@ -526,6 +580,7 @@ d = {
             DE: "Links",
             CN: "左",
             ES: "Izquierda",
+            TW: "左",
         },
         center: {
             KR: "가운데",
@@ -535,6 +590,7 @@ d = {
             DE: "Zentriert",
             CN: "居中",
             ES: "Centro",
+            TW: "置中",
         },
         right: {
             KR: "오른쪽",
@@ -544,6 +600,7 @@ d = {
             DE: "Rechts",
             CN: "右",
             ES: "Derecha",
+            TW: "右",
         }
     },
     palette: {
@@ -555,6 +612,7 @@ d = {
             DE: "Palette",
             CN: "调色板",
             ES: "Paleta",
+            TW: "調色盤",
         },
         m: {
             job: {
@@ -565,6 +623,7 @@ d = {
                 DE: "Job",
                 CN: "职业",
                 ES: "Job",
+                TW: "職業",
             },
             role: {
                 KR: "역할",
@@ -574,6 +633,7 @@ d = {
                 DE: "Rolle",
                 CN: "角色",
                 ES: "Rol",
+                TW: "職能",
             },
             meYou: {
                 KR: "내 캐릭터 & 타 캐릭터",
@@ -583,6 +643,7 @@ d = {
                 DE: "Eigenen Charakter & Andere Charaktere",
                 CN: "自己角色 & 其他角色",
                 ES: "Mi personaje & Otro personaje",
+                TW: "自己角色 & 其他角色",
             }
         },
         i: "palette",
@@ -599,6 +660,7 @@ d = {
             DE: "Eigene Farbe für eigenen Charakter",
             CN: "固定自己角色的颜色",
             ES: "Aplicar color a mi personaje",
+            TW: "固定自己角色的顏色",
         },
         i: "person",
         e: "li_checkbox",
@@ -613,6 +675,7 @@ d = {
             DE: "Mein Charakter",
             CN: "自己角色",
             ES: "Mi personaje",
+            TW: "自己角色",
         },
         i: "format_color_fill",
         e: "li_color",
@@ -626,6 +689,7 @@ d = {
         DE: "Benutzer<font class='ex'>　❙ Limitrausch, Chocobo, etc.</font>",
         CN: "用户<font class='ex'>　❙ 极限技，陆行鸟等</font>",
         ES: "Usuarios<font class='ex'>　❙ Limite, Chocobo, etc.</font>",
+        TW: "使用者<font class='ex'>　❙ 極限爆發、陸行鳥等</font>",
     },
     graph_pet: {
         KR: "소환수<font class='ex'>　❙ 소환수 데이터 합산하기 'ON'</font>",
@@ -635,6 +699,7 @@ d = {
         DE: "Begleiter<font class='ex'>　❙ Charakter und Begleiter zusammenfassen 'ON'</font>",
         CN: "召唤物<font class='ex'>　❙ 召唤物与自身数据合并 'ON'</font>",
         ES: "Mascota<font class='ex'>　❙ Combinar mascota con su dueño 'Encendido'</font>",
+        TW: "召喚獸<font class='ex'>　❙ 召喚獸與自身資料合併 'ON'</font>",
     },
     graph_shield: {
         KR: "D.Shield",
@@ -644,6 +709,7 @@ d = {
         DE: "D.Shield",
         CN: "D.Shield",
         ES: "D.Shield",
+        TW: "D.Shield",
     },
     graph_overheal: {
         KR: "OverHeal",
@@ -653,6 +719,7 @@ d = {
         DE: "OverHeal",
         CN: "OverHeal",
         ES: "Sobrecuración",
+        TW: "OverHeal",
     },
     LMB: {
         tt: {
@@ -663,6 +730,7 @@ d = {
             DE: "Limitrausch",
             CN: "极限技",
             ES: "Limite",
+            TW: "極限爆發",
         },
         i: "<img src='" + HaeruCore.iconSrc('LMB') + "'/>",
         e: "li_color",
@@ -677,6 +745,7 @@ d = {
             DE: "Chocobo",
             CN: "陆行鸟",
             ES: "Chocobo",
+            TW: "陸行鳥",
         },
         i: "<img src='" + HaeruCore.iconSrc('CBO') + "'/>",
         e: "li_color",
@@ -692,6 +761,7 @@ d = {
             DE: "Klassen/Job-Icon des Kämpfers.",
             CN: "玩家职业图标",
             ES: "Jugador'es icono de clase o job.",
+            TW: "玩家職業圖示",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -706,6 +776,7 @@ d = {
             DE: "Kämpfername.",
             CN: "角色名称",
             ES: "Nombre del combatiente's.",
+            TW: "角色名稱",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -720,6 +791,7 @@ d = {
             DE: "Kampfzeit des Charakters.",
             CN: "战斗日志收集时间<br><span class='ac'> = 自己开始攻击时</span>",
             ES: "La duración del combatiente.",
+            TW: "戰鬥紀錄收集時間<br><span class='ac'> = 自己開始攻擊時</span>",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -734,6 +806,7 @@ d = {
             DE: "Gesamtschaden der Person dividiert durch die persönliche Kampfzeit.",
             CN: "每秒伤害<br><span class='ac'> = 战斗总伤害除以个人战斗时间</span>",
             ES: "El daño total del combatiente dividido por su duración personal.",
+            TW: "每秒傷害<br><span class='ac'> = 戰鬥總傷害除以個人戰鬥時間</span>",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -748,6 +821,7 @@ d = {
             DE: "Die Kampfzeit.",
             CN: "战斗日志收集时间<br><span class='ac'> = 队伍开始攻击时</span>",
             ES: "La duración del encuentro.",
+            TW: "戰鬥紀錄收集時間<br><span class='ac'> = 隊伍開始攻擊時</span>",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -762,6 +836,7 @@ d = {
             DE: "Gesamtschaden dividiert durch die Kampfzeit.<br><span class='ac'> = Diese Option ist weiter verbreitet als P.DPS.</span>",
             CN: "每秒伤害<br><span class='ac'> = 战斗总伤害除以战斗时间</span>",
             ES: "El daño total del combatiente dividido por la duración del encuentro.<br><span class='ac'> = Esto es más comúnmente utilizado que P.DPS</span>",
+            TW: "每秒傷害<br><span class='ac'> = 戰鬥總傷害除以戰鬥時間</span>",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -776,6 +851,7 @@ d = {
             DE: "Durchschnittlicher DPS der letzten 10 Sekunden.",
             CN: "最近10秒内的平均DPS",
             ES: "DPS medio de los últimos 10 segundos.",
+            TW: "最近10秒內的平均DPS",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -790,6 +866,7 @@ d = {
             DE: "Durchschnittlicher DPS der letzten 30 Sekunden.",
             CN: "最近30秒内的平均DPS",
             ES: "DPS medio de los últimos 30 segundos.",
+            TW: "最近30秒內的平均DPS",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -804,6 +881,7 @@ d = {
             DE: "Durchschnittlicher DPS der letzten 60 Sekunden.",
             CN: "最近60秒内的平均DPS",
             ES: "DPS medio de los últimos 60 segundos.",
+            TW: "最近60秒內的平均DPS",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -818,6 +896,7 @@ d = {
             DE: "Durchschnittlicher DPS der letzten 180 Sekunden.",
             CN: "最近180秒内的平均DPS",
             ES: "DPS medio de los últimos 180 segundos.",
+            TW: "最近180秒內的平均DPS",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -832,6 +911,7 @@ d = {
             DE: "Prozentualer Anteil am Gesamtschadens der Gruppe.",
             CN: "在总伤害里自己的伤害占比",
             ES: "Este valor representa el porcentaje de todo el daño hecho por los aliados en este encuentro.",
+            TW: "在總傷害裡自己的傷害佔比",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -846,6 +926,7 @@ d = {
             DE: "Summe des verursachten Schadens.",
             CN: "伤害量",
             ES: "La cantidad de daño",
+            TW: "傷害量",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -860,6 +941,7 @@ d = {
             DE: "Ausgeführte Aktionen.<br><span class='ac'> = Umfasst jede Auto-Attacke und Fähigkeit.</span>",
             CN: "攻击次数<br><span class='ac'> = 包含自动攻击，DOT，技能，以及没有伤害的无效攻击。</span>",
             ES: "El número de intentos de ataque.<br><span class=“ac”> = Esto incluye cualquier auto-ataque o habilidad, incluyendo también las habilidades resistidas que no hacen daño.</span>",
+            TW: "攻擊次數<br><span class='ac'> = 包含自動攻擊、DOT、技能，以及沒有傷害的無效攻擊。</span>",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -874,6 +956,7 @@ d = {
             DE: "Ausgeführte Aktionen, welche Schaden verursacht haben.",
             CN: "攻击的命中次数",
             ES: "Número de intentos de ataque que produjeron daño",
+            TW: "攻擊的命中次數",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -888,6 +971,7 @@ d = {
             DE: "Anzahl der Auto-Attacken oder Fähigkeiten welche nicht getroffen haben.",
             CN: "攻击的失误次数",
             ES: "Número de autoataques de CAs que produjeron un mensaje de fallo",
+            TW: "攻擊的失誤次數",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -902,6 +986,7 @@ d = {
             DE: "Anzahl der Attacken, die keinen Schaden verursacht haben, aber kein Miss waren.<br><span class='ac'> = Umfasst: Widerstände, Reflektionen, Ausgeweichen, blocken, usw.</span>",
             CN: "攻击失败次数<br><span class='ac'> = 包括目标的抵抗，反射，阻挡，回避等</span>",
             ES: "Cualquier tipo de ataque fallido que no haya sido un fallo.<br><span class=“ac”> = Esto incluye resistencias, reflejos, bloqueos, esquivas, etc.</span>",
+            TW: "攻擊失敗次數<br><span class='ac'> = 包括目標的抵抗、反射、阻擋、迴避等</span>",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -916,6 +1001,7 @@ d = {
             DE: "Prozentuale Treffergenauigkeit.",
             CN: "命中率",
             ES: "El porcentaje de aciertos en los swings",
+            TW: "命中率",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -930,6 +1016,7 @@ d = {
             DE: "Anzahl der Treffer, die direkt getroffen haben.",
             CN: "直击次数",
             ES: "El número de impactos que fueron directos",
+            TW: "直擊次數",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -944,6 +1031,7 @@ d = {
             DE: "Prozentualer Anteil der Treffer, die direkt getroffen haben.",
             CN: "直击率",
             ES: "El porcentaje de impactos que fueron directos",
+            TW: "直擊率",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -958,6 +1046,7 @@ d = {
             DE: "Anzahl der kritischen Treffer.",
             CN: "暴击次数",
             ES: "Número de ataques dañinos que fueron críticos",
+            TW: "暴擊次數",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -972,6 +1061,7 @@ d = {
             DE: "Prozentualer Anteil der kritischen Treffer.",
             CN: "暴击率",
             ES: "Porcentaje de ataques dañinos que fueron críticos",
+            TW: "暴擊率",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -986,6 +1076,7 @@ d = {
             DE: "Anzahl der Treffer, die direct und kritisch getroffen haben.",
             CN: "直击暴击次数",
             ES: "El número de impactos que fueron tanto críticos como directos",
+            TW: "直擊暴擊次數",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1000,6 +1091,7 @@ d = {
             DE: "Prozentualer Anteil der Treffer, die direct und kritisch getroffen haben.",
             CN: "直击暴击率",
             ES: "El porcentaje de impactos que fueron tanto críticos como directos",
+            TW: "直擊暴擊率",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1014,6 +1106,7 @@ d = {
             DE: "Höchster verursachter Schaden durch einen Angriff.",
             CN: "最大伤害技能",
             ES: "El golpe más dañino",
+            TW: "最大傷害技能",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -1028,6 +1121,7 @@ d = {
             DE: "Summe der verursachen Heilung dividiert durch die Kampfzeit.",
             CN: "每秒疗伤<br><span class='ac'> = 治疗总量除以战斗时间</span>",
             ES: "El total de curación del combatiente dividido por la duración del encuentro",
+            TW: "每秒治療量<br><span class='ac'> = 治療總量除以戰鬥時間</span>",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -1042,6 +1136,7 @@ d = {
             DE: "Prozentualer Anteil an der gesamten Heilung der Gruppe.",
             CN: "在总治疗量里自己的治疗量占比",
             ES: "El valor representa el porcentaje de todas las curaciones realizadas por los aliados en este encuentro",
+            TW: "在總治療量裡自己的治療量佔比",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1056,6 +1151,7 @@ d = {
             DE: "Summe der verursachten Heilung.",
             CN: "总治疗量",
             ES: "La Cantidad de curación.",
+            TW: "總治療量",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1070,6 +1166,7 @@ d = {
             DE: "Summe der verursachten Heilung, Overheal und Schilde ausgenommen.",
             CN: "有效治疗量",
             ES: "La cantidad de curación excepto para Sobrecuración y D.Escudo",
+            TW: "有效治療量",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1084,6 +1181,7 @@ d = {
             DE: "Summe des Schadens, welcher durch Schilde der Healer absorbiert wurde.",
             CN: "治疗防护罩抵消的伤害",
             ES: "Cantidad de daño bloqueado por las habilidades de escudo del sanador",
+            TW: "治療防護罩抵消的傷害",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1098,6 +1196,7 @@ d = {
             DE: "Summe der Heilung, welche über 100% Gesundheit verursacht wurde.",
             CN: "无效治疗量",
             ES: "La cantidad de curación que hace que la inundación supere el 100% de salud",
+            TW: "過量治療量",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1112,6 +1211,7 @@ d = {
             DE: "Prozentualer Anteil der Heilung, welche über 100% Gesundheit verursacht wurde.",
             CN: "无效治疗占比",
             ES: "El porcentaje de curaciones por encima de los PV máximos del objetivo",
+            TW: "過量治療佔比",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1126,6 +1226,7 @@ d = {
             DE: "Anzahl der verursachen Heilungen.<br><span class='ac'> = Umfasst auch Heilung von jedem Tick von HoTs wie Regena.</span>",
             CN: "治疗次数<br><span class='ac'> = 包含HOT，技能等</span>",
             ES: "El número de curaciones de este combatiente",
+            TW: "治療次數<br><span class='ac'> = 包含HOT、技能等</span>",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -1140,6 +1241,7 @@ d = {
             DE: "Anzahl der Heilung, welche kritisch getroffen hat.",
             CN: "治疗暴击次数",
             ES: "Número de curaciones críticas.",
+            TW: "治療暴擊次數",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1154,6 +1256,7 @@ d = {
             DE: "Prozentualer Anteil der Heilung, welche kritisch getroffen hat.",
             CN: "治疗暴击率",
             ES: "El número de curaciones que fueron críticas",
+            TW: "治療暴擊率",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1168,6 +1271,7 @@ d = {
             DE: "Größte verursachte Heilung.",
             CN: "最大治疗技能",
             ES: "La cantidad de curación más alta",
+            TW: "最大治療技能",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -1182,6 +1286,7 @@ d = {
             DE: "Summe des erhaltenen Schadens.",
             CN: "承伤量",
             ES: "La cantidad de daño que recibió este combatiente",
+            TW: "受到傷害量",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -1196,6 +1301,7 @@ d = {
             DE: "Summe der erhaltenen Heilung.",
             CN: "受到治疗量",
             ES: "La cantidad de curación que ha recibido este combatiente",
+            TW: "受到治療量",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1210,6 +1316,7 @@ d = {
             DE: "Summe der Lebenspunkte, die durch Kampffähigkeiten regeneriert wurden.",
             CN: "根据技能的HP恢复量",
             ES: "La cantidad de poder que este combatiente drena de los demás",
+            TW: "根據技能的HP恢復量",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1224,6 +1331,7 @@ d = {
             DE: "Summe der Mana, die durch Fähigkeiten regneriert wurde.",
             CN: "根据技能的MP恢复量",
             ES: "La cantidad de poder que este combatiente repone a los demás",
+            TW: "根據技能的MP恢復量",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1238,6 +1346,7 @@ d = {
             DE: "Prozentualer Anteil an parrierten Treffern.",
             CN: "招架率",
             ES: "El porcentaje de golpes que fueron parados",
+            TW: "招架率",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -1252,6 +1361,7 @@ d = {
             DE: "Prozentualer Anteil an geblockten Treffern.",
             CN: "格挡率",
             ES: "Porcentaje de aciertos que fueron bloqueados",
+            TW: "格擋率",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1266,6 +1376,7 @@ d = {
             DE: "Anzahl der Zauber, welche negative Statuseffekte entfernt haben.",
             CN: "驱散debuff次数",
             ES: "El número de veces que el combatiente disipó",
+            TW: "驅散debuff次數",
         },
         e: "li_2line_checkbox",
         ul: 1
@@ -1280,6 +1391,7 @@ d = {
             DE: "Anzahl der Tode.",
             CN: "死亡次数",
             ES: "El número de veces que este personaje fue asesinado por otro",
+            TW: "死亡次數",
         },
         e: "li_2line_checkbox",
         ul: 0
@@ -1292,6 +1404,7 @@ d = {
         DE: "Raid Modus",
         CN: "副本模式",
         ES: "Modo Raid",
+        TW: "副本模式",
     },
     hideName: {
         KR: "이름 숨기기",
@@ -1301,6 +1414,7 @@ d = {
         DE: "Namen ausblenden",
         CN: "隐藏名称",
         ES: "Ocultar el nombre",
+        TW: "隱藏名稱",
     },
     unitExample: {
         KR: "1k = 1000, 1M = 1000000",
@@ -1310,6 +1424,7 @@ d = {
         DE: "1k = 1000, 1M = 1000000",
         CN: "1k = 1000，1M = 1000000",
         ES: "1k = 1000, 1M = 1000000",
+        TW: "1k = 1000，1M = 1000000",
     },
     color: {
         KR: "색",
@@ -1319,6 +1434,7 @@ d = {
         DE: "Farbe",
         CN: "颜色",
         ES: "Color",
+        TW: "顏色",
     },
     opacity: {
         KR: "불투명도",
@@ -1328,6 +1444,7 @@ d = {
         DE: "Deckkraft",
         CN: "透明度",
         ES: "Opacidad",
+        TW: "透明度",
     },
     size: {
         KR: "크기",
@@ -1337,5 +1454,6 @@ d = {
         DE: "Größe",
         CN: "大小",
         ES: "Tamaño",
+        TW: "大小",
     },
 }
