@@ -47,16 +47,21 @@ function update(dps, hps) {
     lastRendered = [dps, hps];
     tableSuffix = dps.zone == 'HAERU' ? '_P' : '';
     mergePets(dps, hps, settings.q.pets != 0);
-    setText('[name=target]', dps.Encounter.title);
-    setText('[name=time]', dps.Encounter.duration);
+    // 헤더는 그리는 쪽에만: 미리보기 데이터는 설정 화면 미리보기의 헤더, 실제 전투는 홈 헤더 (홈 헤더에 목업 값이 남지 않게)
+    const header = tableSuffix ? dom.previewArea : qs('#wrap > nav[name=main]');
+    const setHeaderText = (name, text) => {
+        for (const el of header.querySelectorAll(`[name=${name}]`)) el.textContent = text;
+    };
+    setHeaderText('target', dps.Encounter.title);
+    setHeaderText('time', dps.Encounter.duration);
 
     const sections = tableSections(document.querySelector(`div[name=main${tableSuffix}]`));
     const you = dps.Combatant.YOU;
     if (you == null) {
-        setText('[name=rps]', l.NAV.main.tt.rps[lang]);
+        setHeaderText('rps', l.NAV.main.tt.rps[lang]);
         for (const section of sections) clearSection(section);
     } else {
-        setHtml('[name=rps]', summaryHtml(dps, hps));
+        for (const el of header.querySelectorAll('[name=rps]')) el.innerHTML = summaryHtml(dps, hps);
         const raid = (dps.partys >= settings.q.view24_Number && settings.q.view24) || view == 'preview24';
         for (const section of sections) {
             const combat = section.flag == 'DPS' ? dps : hps;
@@ -83,6 +88,9 @@ function mergePets(dps, hps, merge) {
 }
 
 /** 위쪽 요약 줄: Total DPS · HPS, 내 DPS · HPS, 순위, 가장 센 공격(MaxHit) 또는 회복(MaxHeal) */
+/** DPS · HPS 숫자: 표의 DPS 열과 같은 소수 자릿수 설정 */
+const rateText = (value) => addComma(value, null, settings.q.ns * settings.q.dpsType);
+
 function summaryHtml(dps, hps) {
     const myDps = dps.Combatant.YOU;
     const myHps = hps.Combatant.YOU;
@@ -93,10 +101,10 @@ function summaryHtml(dps, hps) {
         ? '<span name="swapBtn">MaxHit </span>' + plain(addData('maxhit', null, myDps))
         : '<span name="swapBtn">MaxHeal </span>' + plain(addData('maxheal', null, myHps));
     let html = '';
-    if (q.act_rd) html += 'Total DPS ' + addComma(dps.Encounter.ENCDPS) + '　';
-    if (q.act_rh) html += 'Total HPS ' + addComma(hps.Encounter.ENCHPS) + '　';
-    if (q.act_md) html += 'My DPS ' + addComma(myDps.encdps) + '　';
-    if (q.act_mh) html += 'My HPS ' + addComma(myHps.enchps) + '　';
+    if (q.act_rd) html += 'Total DPS ' + rateText(dps.Encounter.ENCDPS) + '　';
+    if (q.act_rh) html += 'Total HPS ' + rateText(hps.Encounter.ENCHPS) + '　';
+    if (q.act_md) html += 'My DPS ' + rateText(myDps.encdps) + '　';
+    if (q.act_mh) html += 'My HPS ' + rateText(myHps.enchps) + '　';
     if (q.act_rank) html += 'Rank ' + parseInt(myDps.rank + 1) + '/' + parseInt(myHps.rank + 1) + '/' + dps.partys + '　';
     if (q.act_max) html += plain(max);
     return html;
@@ -186,9 +194,7 @@ function renderTable(section, combat) {
     }
     if (section.body.firstChild !== section.oldBody || section.body.childNodes.length !== 1) section.body.replaceChildren(section.oldBody);
 
-    const rowHeight = parseInt(settings.Range.sizeBody) + parseInt(settings.Range.sizeLine);
-    const maxHeight = parseFloat(rowHeight * settings.Range['size' + flag + 'Table']);
-    let height = 0;
+    const limit = settings.Range['size' + flag + 'Table'];
     let index = 0;
     const seen = new Set();
     for (const p of Object.values(combat.persons)) {
@@ -203,16 +209,17 @@ function renderTable(section, combat) {
         const at = section.oldBody.children[index];
         if (at !== row.wrap) section.oldBody.insertBefore(row.wrap, at ?? null);
         index++;
-        if (height < maxHeight) height += rowHeight;
     }
     for (const [name, row] of section.rows) {
         if (seen.has(name)) continue;
         row.wrap.remove();
         section.rows.delete(name);
     }
-    section.body.style.height = height ? height / 10 + 'rem' : '';
+    // 줄 높이는 화면 픽셀에 맞춘 값 (theme.js rowPitch)
+    const shown = Math.min(index, limit);
+    section.body.style.height = shown ? rowPitch() * shown + 'px' : '';
     // 줄이 하나도 없으면 헤더도 비운다
-    setHeader(section, height ? headerHtml(order) : '');
+    setHeader(section, shown ? headerHtml(order) : '');
     updateBarWidths(section, combat);
 }
 
@@ -482,10 +489,10 @@ function addHistoryRow() {
         + `<td class="cell_5" id="viewIcon"><img src="${EYE_ICON}" style="width:1.5rem"/></td>`
         + `<td class="cell_1">${title}<span class="ex"> / ${lastDPS.zone}</span></td>`
         + `<td class="cell_5">${lastDPS.Encounter.duration}</td>`
-        + `<td class="cell_6">${addComma(lastDPS.Encounter.ENCDPS)}</td>`
-        + `<td class="cell_6">${addComma(lastHPS.Encounter.ENCHPS)}</td>`
-        + `<td class="cell_6 ac">${myDps != null ? addComma(myDps.ENCDPS) : 'No Data'}</td>`
-        + `<td class="cell_6 ac">${myHps != null ? addComma(myHps.ENCHPS) : 'No Data'}</td>`
+        + `<td class="cell_6">${rateText(lastDPS.Encounter.ENCDPS)}</td>`
+        + `<td class="cell_6">${rateText(lastHPS.Encounter.ENCHPS)}</td>`
+        + `<td class="cell_6 ac">${myDps != null ? rateText(myDps.ENCDPS) : 'No Data'}</td>`
+        + `<td class="cell_6 ac">${myHps != null ? rateText(myHps.ENCHPS) : 'No Data'}</td>`
         + '<td class="cell_5" id="CNT"></td></tr></tbody></table><div class="barBg"></div>';
     row.querySelector('#CNT').textContent = encounterCountText();
     // 기록 줄은 모두 id가 HISTORYoldBody이다 (옛 구조 그대로). 새 줄은 맨 위에

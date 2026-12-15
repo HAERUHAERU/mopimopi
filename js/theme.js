@@ -47,17 +47,26 @@ function showBackgroundImage(dataUrl) {
     document.documentElement.style.background = 'url(' + dataUrl + ')';
 }
 
+/**
+ * 설정 단위(1 = 0.1rem) 길이를 화면 픽셀에 맞춘 CSS px.
+ * 줄 높이 · 줄 사이 선을 이렇게 맞춰 두면 해상도 · Windows 배율이 소수점이어도 모든 줄의 선 굵기가 같다 (공용 코어 snapRem)
+ */
+const snapUnits = (value) => HaeruCore.snapRem(parseFloat(value) / 10);
+const snapLength = (value) => snapUnits(value) + 'px';
+
+/** 일반 표 한 줄이 차지하는 높이(CSS px): 줄 + 아래 선 */
+const rowPitch = () => snapUnits(settings.Range.sizeBody) + snapUnits(settings.Range.sizeLine);
+
 /** 설정 화면 미리보기 표 높이: 줄 수만큼, 설정한 줄 수까지 */
 function sizePreviewTables() {
     const q = settings.q;
     if (q.preview24 || q.view24_Number == 1 || view != 'settings') return;
-    const rowHeight = parseInt(settings.Range.sizeBody) + parseInt(settings.Range.sizeLine);
     for (const flag of ['DPS', 'HPS']) {
         const body = document.getElementById(flag + 'Body_P');
         const rows = document.getElementById(flag + 'oldBody_P');
         if (!body || !rows) continue;
         const limit = settings.Range['size' + flag + 'Table'];
-        body.style.height = rem(rowHeight * (rows.childElementCount >= limit ? limit : rows.childElementCount));
+        body.style.height = rowPitch() * Math.min(limit, rows.childElementCount) + 'px';
     }
 }
 
@@ -81,6 +90,12 @@ function themeRules() {
     // 굵게를 끄면 옛 코드는 인라인 값을 지웠다 → 물려받는 값
     const weight = (on) => (on ? 'bold' : 'inherit');
     const line = (size, colorKey, rangeKey) => `${rem(size)} solid ${alpha(colorKey, rangeKey)}`;
+    // 줄 아래 선: border 대신 아래 여백에 그린다. 브라우저가 얇은 border를 다시 반올림해 줄 높이가 소수점 화면 픽셀로 돌아가는 것을 막는다
+    const bottomLine = (background) => {
+        const width = snapLength(R.sizeLine);
+        const color = alpha('tableLine', 'tableLine');
+        return { 'padding-bottom': width, background: `linear-gradient(${color}, ${color}) bottom / 100% ${width} no-repeat${background ? ', ' + background : ''}` };
+    };
 
     add('.ac, .tab_title.on, nav[name=settings] i, input[type="range"]', { color: accent });
     add('.on_bar, .focus-border, .toggle', { background: accent });
@@ -141,8 +156,8 @@ function themeRules() {
 
     // 24인 표 (글자 테두리는 남 · 나 모두 내 색: 옛 코드 그대로)
     const bodyItalic = italic(q.body_italic);
-    add(':not(#YOU).rCell', { background: alpha('view24BgOther', 'view24BgOther'), 'border-bottom': line(R.sizeLine, 'tableLine', 'tableLine'), height: rem(R.size24TableHeight) });
-    add('#YOU.rCell', { background: alpha('view24BgYOU', 'view24BgYOU'), 'border-bottom': line(R.sizeLine, 'tableLine', 'tableLine'), height: rem(R.size24TableHeight) });
+    add(':not(#YOU).rCell', { ...bottomLine(alpha('view24BgOther', 'view24BgOther')), 'border-bottom': '0', height: snapLength(R.size24TableHeight) });
+    add('#YOU.rCell', { ...bottomLine(alpha('view24BgYOU', 'view24BgYOU')), 'border-bottom': '0', height: snapLength(R.size24TableHeight) });
     add(':not(#YOU).rCell td', { 'font-weight': weight(q.boldOther), color: '#' + C.view24TableOther, opacity: parseFloat(R.view24TableOther / 100), 'font-family': bodyFont, 'font-style': bodyItalic, 'font-size': rem(R.size24BodyText), 'text-shadow': textShadow('tableBorderYOU') });
     add('#YOU.rCell td', { 'font-weight': weight(q.boldYOU), color: '#' + C.view24TableYOU, opacity: parseFloat(R.view24TableYOU / 100), 'font-family': bodyFont, 'font-style': bodyItalic, 'text-shadow': textShadow('tableBorderYOU') });
     add(':not(#YOU).rCell td.rName, #YOU.rCell td.rName', { 'font-size': rem(R.size24BodyNameText) });
@@ -157,16 +172,16 @@ function themeRules() {
     add('.tableBody td .ex', { 'font-size': rem(R.sizeBodyText - 1) });
     add('.tableHeader', { margin: `${rem(R.sizeHdGap)} 0` });
     add('.tableHeader td', { background: alpha('tableHd', 'tableHd'), color: alpha('tableHdText', 'tableHdText'), 'font-family': `'${q.fHd}', 'Roboto Condensed', 'sans-serif'`, height: rem(R.sizeHd), 'font-size': rem(R.sizeHdText) });
-    add('.tableWrap', { 'border-bottom': line(R.sizeLine, 'tableLine', 'tableLine') });
     add('.barBg', { background: alpha('tableBg', 'tableBg') });
     add('.tableBody td:not(:last-child)', { 'border-right': line(R.sizeLineVer, 'tableLineVer', 'tableLineVer') });
     add('.tableHeader td:not(:last-child)', { 'border-right': line(R.sizeLineVer, 'tableHd', 'tableHd') });
     // 막대 굵기: 줄 아래쪽에 붙는다 (sizeGraph_bar → .bar)
     for (const key of Object.keys(l.size.tab_graph.inner)) {
         const bar = key.split('_')[1];
-        add('.' + bar, { height: rem(R[key]), 'margin-top': rem(R.sizeBody - R[key]), opacity: parseFloat(R[bar] / 100) });
+        const barHeight = Math.min(snapUnits(R[key]), snapUnits(R.sizeBody));
+        add('.' + bar, { height: barHeight + 'px', 'margin-top': snapUnits(R.sizeBody) - barHeight + 'px', opacity: parseFloat(R[bar] / 100) });
     }
-    add('.tableWrap', { height: rem(R.sizeBody), 'margin-top': rem(0) });
+    add('.tableWrap', { ...bottomLine(''), height: snapLength(R.sizeBody), 'margin-top': rem(0) });
     add('#HPSBody .pet, #HPSBody .ds, #HPSBody .oh, #HPSBody_P .pet, #HPSBody_P .ds, #HPSBody_P .oh', { float: q.bar_position });
     add('#DPSBody .pet, #DPSBody_P .pet', { float: q.bar_position_DPS });
     add('#DPSHeader, #DPSHeader_P', { 'margin-top': rem(R.sizeDPSGap) });

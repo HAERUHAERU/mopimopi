@@ -378,8 +378,11 @@ function goHome() {
     ctrlPreview(0);
     saveSettings();
     setHtml('.previewArea, .tabArea, .scrollArea', '');
-    if (lastCombat != null) hiddenTable();
-    else initOverlay();
+    // 지난 전투는 지금 설정(소수점 · 열 · 색 등)으로 다시 그린다
+    if (lastCombat != null) {
+        update(lastDPS, lastHPS);
+        hiddenTable();
+    } else initOverlay();
 }
 
 function openSettingsHome() {
@@ -543,6 +546,11 @@ function bindEvents() {
 
     window.addEventListener('resize', onWindowResize);
     window.addEventListener('orientationchange', onWindowResize);
+    // 화면 배율이 바뀌면 줄 높이 · 선을 다시 화면 픽셀에 맞춘다 (theme.js snapUnits)
+    HaeruCore.onPixelRatioChange(() => {
+        resizeWindow(view);
+        if (lastCombat != null) update(lastDPS, lastHPS);
+    });
     // 브라우저 뒤로 가기를 막는다 (모바일에서 스킨이 닫히지 않도록)
     history.pushState(null, null, location.href);
     window.addEventListener('popstate', () => history.go(1));

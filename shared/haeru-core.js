@@ -13,6 +13,7 @@
  * - 전투 값 계산: DPS · HPS · 비율 · 소환수 합산 (analyze), 화면에 쓸 숫자 반올림 (fixed)
  * - 직업 정보 · 아이콘 경로
  * - ACT 동작: 전투 종료 · 스크린샷
+ * - 화면 픽셀 맞춤: 줄 높이 · 줄 사이 선을 화면 픽셀 정수로 (snapPx · snapRem · onPixelRatioChange)
  *
  * 문법은 OverlayPlugin 내장 브라우저(Chromium 95)에 맞춘다. HaeruBoard vite.config.ts의 build.target과 같다
  * ?. · ?? · 객체 펼치기 · 클래스 필드는 써도 된다. 95에 없는 API(structuredClone, Array.findLast 등)는 쓰지 않는다
@@ -298,6 +299,49 @@ const HaeruCore = (() => {
     return { encounter, combatKey: combatKey(data), combatants };
   };
 
+  /* ---------------- 화면 픽셀 맞춤 ---------------- */
+
+  /**
+   * CSS px 길이를 화면 픽셀 정수배로 반올림한 CSS px (숫자).
+   * 크기 설정 · Windows 배율 · OverlayPlugin 확대로 줄 높이가 소수점 화면 픽셀이 되면, 줄마다 경계가 다르게 반올림되어
+   * 줄 사이 선이 어떤 건 굵고 어떤 건 얇게 보인다. 줄 높이와 선 두께를 먼저 반올림해 두면 모든 줄이 같은 화면 픽셀을 차지한다.
+   * 0보다 큰 길이는 적어도 화면 픽셀 1개 (얇은 선이 사라지지 않게).
+   * 브라우저는 길이를 1/64px 단위로 저장하므로 그 단위의 가장 가까운 값으로 준다 (그냥 두면 내림되어 줄마다 오차가 쌓인다)
+   */
+  const snapPx = (cssPx) => {
+    const ratio = window.devicePixelRatio || 1;
+    const device = cssPx > 0 ? Math.max(Math.round(cssPx * ratio), 1) : 0;
+    return Math.round((device / ratio) * 64) / 64;
+  };
+
+  /**
+   * html 글자 크기(1rem)의 CSS px. 스킨이 html에 넣은 값(예: '75%')을 바로 읽는다:
+   * 두 스킨 모두 html 글자 크기에 transition이 있어, 바꾼 직후 화면에서 재면 아직 옛 크기다 (%는 브라우저 기본 16px 기준)
+   */
+  const rootFontPx = () => {
+    const inline = document.documentElement.style.fontSize;
+    if (inline.endsWith('%')) return (parseFloat(inline) / 100) * 16;
+    if (inline.endsWith('px')) return parseFloat(inline);
+    return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  };
+
+  /** rem 길이 → snapPx (지금 html 글자 크기 기준) */
+  const snapRem = (remValue) => snapPx(remValue * rootFontPx());
+
+  /** 화면 배율(devicePixelRatio)이 바뀌면 callback (창을 다른 모니터로 옮기거나 OverlayPlugin 확대를 바꿀 때) */
+  const onPixelRatioChange = (callback) => {
+    const listen = () => {
+      const query = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      const onChange = () => {
+        query.removeEventListener('change', onChange);
+        listen();
+        callback();
+      };
+      query.addEventListener('change', onChange);
+    };
+    listen();
+  };
+
   /* ---------------- OverlayPlugin ---------------- */
 
   /**
@@ -388,6 +432,9 @@ const HaeruCore = (() => {
     num,
     fixed,
     combatKey,
+    snapPx,
+    snapRem,
+    onPixelRatioChange,
     start,
     /** ACT 전투 종료 */
     endEncounter: () => callApi('endEncounter'),

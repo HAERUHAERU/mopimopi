@@ -89,9 +89,10 @@ class Person {
         this.hps = s.hps;
         this.encdps = s.encdps;
         this.enchps = s.enchps;
-        this.DPS = Math.floor(s.dps);
-        this.ENCDPS = Math.floor(s.encdps);
-        this.ENCHPS = Math.floor(s.enchps);
+        // DPS · HPS는 소수까지 그대로 둔다. 화면에 보일 자릿수는 그릴 때 설정(소수점)으로 정한다
+        this.DPS = s.dps;
+        this.ENCDPS = s.encdps;
+        this.ENCHPS = s.enchps;
         this.damagePct = s.damagePct;
         this.healedPct = s.healedPct;
         this.overHealPct = s.overHealPct;
@@ -118,8 +119,8 @@ class Combatant {
             DURATION: enc.seconds,
             damage: enc.damage,
             healed: enc.healed,
-            ENCDPS: Math.floor(enc.encdps),
-            ENCHPS: Math.floor(enc.enchps)
+            ENCDPS: enc.encdps,
+            ENCHPS: enc.enchps
         };
         this.Combatant = {};
         for (const key of Object.keys(result.combatants))
