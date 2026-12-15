@@ -596,7 +596,7 @@ d = {
             DE: "Limitrausch",
             CN: "极限技",
         },
-        i: "<img src='./images/icon/frame/LMB.png'/>",
+        i: "<img src='" + HaeruCore.iconSrc('LMB') + "'/>",
         e: "li_color",
         ul: 1
     },
@@ -609,7 +609,7 @@ d = {
             DE: "Chocobo",
             CN: "陆行鸟",
         },
-        i: "<img src='./images/icon/frame/CBO.png'/>",
+        i: "<img src='" + HaeruCore.iconSrc('CBO') + "'/>",
         e: "li_color",
         ul: 1
     },
@@ -1171,5 +1171,53 @@ d = {
         },
         e: "li_2line_checkbox",
         ul: 0
-    }
+    },
+    raidMode: {
+        KR: "레이드 모드",
+        JP: "レイドモード",
+        EN: "Raid Mode",
+        FR: "Mode Raid",
+        DE: "Raid Modus",
+        CN: "副本模式",
+    },
+    hideName: {
+        KR: "이름 숨기기",
+        JP: "名前を隠す",
+        EN: "Hide the Name",
+        FR: "Cacher le nom",
+        DE: "Namen ausblenden",
+        CN: "隐藏名称",
+    },
+    unitExample: {
+        KR: "1k = 1000, 1M = 1000000",
+        JP: "1k = 1000、1M = 1000000",
+        EN: "1k = 1000, 1M = 1000000",
+        FR: "1k = 1000, 1M = 1000000",
+        DE: "1k = 1000, 1M = 1000000",
+        CN: "1k = 1000，1M = 1000000",
+    },
+    color: {
+        KR: "색",
+        JP: "色",
+        EN: "Color",
+        FR: "Couleur",
+        DE: "Farbe",
+        CN: "颜色",
+    },
+    opacity: {
+        KR: "불투명도",
+        JP: "不透明度",
+        EN: "Opacity",
+        FR: "Opacité",
+        DE: "Deckkraft",
+        CN: "透明度",
+    },
+    size: {
+        KR: "크기",
+        JP: "サイズ",
+        EN: "Size",
+        FR: "Taille",
+        DE: "Größe",
+        CN: "大小",
+    },
 }

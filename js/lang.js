@@ -1,17 +1,56 @@
+// 버전(배포한 날) = index.html이 이 파일을 부를 때 붙인 ?v= 값. 배포할 때는 index.html의 ?v=만 바꾼다
+// (?v=는 옛 파일이 캐시에 남아 새 파일과 섞이는 것도 막는다)
+const MOPI_VERSION = new URL(document.currentScript.src).searchParams.get('v');
+
+// 날짜는 스킨에서 고른 언어의 형식으로 쓴다 (한국어 2026. 12. 14., 영어 12/14/2026, 독일어 14.12.2026 …).
+// 브라우저 기본값은 쓸 수 없다: OverlayPlugin은 Windows 지역(ko-KR)으로 CEF 언어 파일을 찾는데
+// 파일 이름은 ko.pak이라 못 찾고 en-US로 연다 (HtmlRenderer/Renderer.cs)
+const DATE_LOCALE = { KR: 'ko', JP: 'ja', EN: 'en-US', FR: 'fr', DE: 'de', CN: 'zh-CN' };
+
+/** 'YYYY-MM-DD' → 그 언어의 날짜 */
+function localDate(iso, langCode) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(DATE_LOCALE[langCode]);
+}
+
+/** 언어마다 글을 만든다: { KR: fn('KR'), JP: fn('JP'), … } */
+const perLang = (fn) => Object.fromEntries(Object.keys(DATE_LOCALE).map((code) => [code, fn(code)]));
+
+const versionText = (langCode) => 'MopiMopi ver. ' + localDate(MOPI_VERSION, langCode);
+
+/** 공지의 업데이트 목록: [[날짜, { 언어: 글 }], ...] → { 언어: 줄들의 HTML } */
+function noticeRows(rows) {
+    const out = {};
+    for (const code of Object.keys(rows[0][1]))
+        out[code] = rows.map(([date, text]) => '<div name="row"><div class="c">' + localDate(date, code) + '</div><div class="m">' + text[code] + '</div></div>').join('');
+    return out;
+}
+
 l = {
     Notice: {
         strong: {
-            KR: '<b style="color:#ffea00">모피모피<br>놀라운 커스터마이징을 경험하세요!</b><br><br>모바일 환경에서는 <b>크롬 또는 사파리</b> 앱을 권장합니다.<br>PC 유저는 <b>오버레이 프로세스 관리자 ❯ 드래그 영역 사용 체크</b> 필수입니다.<br><br><font style="color:cyan">FFXIV_ACT_Plugin.dll 2.0.2.3 버전 이상을 사용하는 유저는<br>ACT → Plugins → FFXIV Settings Tab → <b>Disable Combine Pets with Owner</b> 옵션을 체크합니다.</font><br><br>Please select <b>your language</b> : <a href="#" id="KR" onclick="initOverlay(this.id)">한국어</a> ❘ <a href="#" id="EN" onclick="initOverlay(this.id)">English</a> ❘ <a href="#" id="JP" onclick="initOverlay(this.id)">日本語</a> ❘ <a href="#" id="CN" onclick="initOverlay(this.id)">中國語</a> ❘ <a href="#" id="DE" onclick="initOverlay(this.id)">Deutsch</a> ❘ <a href="#" id="FR" onclick="initOverlay(this.id)">French</a><br>',
-            EN: '<b style="color:#ffea00">MopiMopi<br>Experience the Incredible Customizing!</b><br><br><b>Chrome or Safari</b> apps are recommended for mobile environment.<br>PC Users : <b>OverlayProc ❯ MUST Check "AppRegion"</b> to limit the draggable area.<br><br><font style="color:cyan">If you are using FFXIV_ACT_Plugin version 2.0.2.3 or later,<br>ACT → Plugins → FFXIV Settings Tab → <b>Check Disable Combine Pets with Owner</b>.</font><br><br>Please select <b>your language</b> : <a href="#" id="KR" onclick="initOverlay(this.id)">한국어</a> ❘ <a href="#" id="EN" onclick="initOverlay(this.id)">English</a> ❘ <a href="#" id="JP" onclick="initOverlay(this.id)">日本語</a> ❘ <a href="#" id="CN" onclick="initOverlay(this.id)">中國語</a> ❘ <a href="#" id="DE" onclick="initOverlay(this.id)">Deutsch</a> ❘ <a href="#" id="FR" onclick="initOverlay(this.id)">French</a><br>'
+            KR: '<b style="color:#ffea00">모피모피<br>놀라운 커스터마이징을 경험하세요!</b><br><br>Please select <b>your language</b> : <a href="#" id="KR">한국어</a> ❘ <a href="#" id="EN">English</a> ❘ <a href="#" id="JP">日本語</a> ❘ <a href="#" id="CN">中國語</a> ❘ <a href="#" id="DE">Deutsch</a> ❘ <a href="#" id="FR">French</a><br>',
+            EN: '<b style="color:#ffea00">MopiMopi<br>Experience the Incredible Customizing!</b><br><br>Please select <b>your language</b> : <a href="#" id="KR">한국어</a> ❘ <a href="#" id="EN">English</a> ❘ <a href="#" id="JP">日本語</a> ❘ <a href="#" id="CN">中國語</a> ❘ <a href="#" id="DE">Deutsch</a> ❘ <a href="#" id="FR">French</a><br>'
         },
-        tip: {
-            KR: '[OFFICIAL] MopiMopi ver.20241209 / 해루@모그리',
-            EN: '[OFFICIAL] MopiMopi ver.20241209 / HAERU@Moogle (KR)'
-        },
-        update: {
-            KR: '<div name="row"><div class="c">05/22</div><div class="m">ACTWebSocket으로 더이상 모피모피를 이용하지 마십시오. OverlayPlugin으로 연결하시기 바랍니다.</div></div><div name="row"><div class="c">05/14</div><div class="m">화면이 변경되지 않는 유저들은 캐시 폴더를 삭제하고 다시 실행해 봅니다.</div></div><div name="row"><div class="c">05/14</div><div class="m">OverlayPlugin : ACT 종료 → 시작 → 실행 → %appdata% → Advanced Combat Tracker → OverlayPluginCache → Cache 폴더 삭제 후 ACT 재실행</div></div>',
-            EN: '<div name="row"><div class="c">May 22</div><div class="m">Do NOT use MopiMopi with ACTWebSocket anymore. Please connect to OverlayPlugin.</div></div><div name="row"><div class="c">May 14</div><div class="m">Users whose screen doesn\'t change, delete the cache folder and try again.</div></div><div name="row"><div class="c">May 14</div><div class="m">OverlayPlugin :  Exit ACT → %appdata% → Advanced Combat Tracker → OverlayPluginCache → Cache directory delete → Restart ACT</div></div>'
-        }
+        tip: perLang((code) => '[OFFICIAL] ' + versionText(code) + (code == 'KR' ? ' / 해루@모그리' : ' / HAERU@Moogle (KR)')),
+        update: noticeRows([
+            ['2026-12-15', {
+                KR: '성능 개선 및 마이너 버그 수정',
+                JP: 'パフォーマンスの改善と軽微な不具合の修正',
+                EN: 'Performance improvements and minor bug fixes',
+                FR: 'Amélioration des performances et correction de bugs mineurs',
+                DE: 'Leistungsverbesserungen und kleinere Fehlerbehebungen',
+                CN: '性能优化及部分错误修复',
+            }],
+            ['2026-12-15', {
+                KR: '직업 아이콘 설정이 사라지고 모든 직업 아이콘이 글로우 모양으로 통일되었습니다. 다른 아이콘을 쓰던 분도 따로 바꾸지 않아도 글로우 아이콘으로 표시됩니다.',
+                JP: 'ジョブアイコンの設定が廃止され、すべてのジョブアイコンが「輝き」スタイルに統一されました。ほかのアイコンを使っていた方も、設定を変えなくても自動的に「輝き」アイコンで表示されます。',
+                EN: 'The job icon setting has been removed, and all job icons now use the Glow style. If you were using a different icon set, it switches to Glow automatically.',
+                FR: 'Le réglage des icônes de job a été supprimé : toutes les icônes utilisent désormais le style « Brillant ». Si vous utilisiez un autre jeu d\'icônes, il passe automatiquement au style Brillant.',
+                DE: 'Die Einstellung für Job-Symbole wurde entfernt. Alle Job-Symbole verwenden jetzt den Stil „Leuchten“. Wer ein anderes Symbolset verwendet hat, wird automatisch auf Leuchten umgestellt.',
+                CN: '职业图标设置已移除，所有职业图标统一为“发光”样式。之前使用其他图标的用户无需更改设置，也会自动显示为发光图标。',
+            }],
+        ])
     },
     msg: {
         comma: {
@@ -178,25 +217,11 @@ l = {
                     e: "dr_checkbox"
                 },
                 view24: {
-                    tt: {
-                        KR: "레이드 모드",
-                        JP: "レイドモード",
-                        EN: "Raid Mode",
-                        FR: "Mode Raid",
-                        DE: "Raid Modus",
-                        CN: "副本模式",
-                    },
+                    tt: d.raidMode,
                     e: "dr_checkbox"
                 },
                 hideName: {
-                    tt: {
-                        KR: "이름 숨기기",
-                        JP: "名前を隠す",
-                        EN: "Hide the Name",
-                        FR: "Cacher le nom",
-                        DE: "Namen ausblenden",
-                        CN: "隐藏名称",
-                    },
+                    tt: d.hideName,
                     e: "dr_checkbox"
                 },
                 fullscreen: {
@@ -429,14 +454,7 @@ l = {
                 DE: "Version",
                 CN: "版本",
             },
-            m: {
-                KR: 'MopiMopi ver.20241209',
-                JP: 'MopiMopi ver.20241209',
-                EN: 'MopiMopi ver.20241209',
-                FR: 'MopiMopi ver.20241209',
-                DE: 'MopiMopi ver.20241209',
-                CN: "MopiMopi ver.20241209",
-            },
+            m: perLang(versionText),
             i: "new_releases",
             e: "li_2line",
             ul: 1
@@ -646,14 +664,7 @@ l = {
                         DE: "Unit",
                         CN: "单位",
                     },
-                    m: {
-                        KR: "1k = 1000, 1M = 1000000",
-                        JP: "1k = 1000、1M = 1000000",
-                        EN: "1k = 1000, 1M = 1000000",
-                        FR: "1k = 1000, 1M = 1000000",
-                        DE: "1k = 1000, 1M = 1000000",
-                        CN: "1k = 1000，1M = 1000000",
-                    },
+                    m: d.unitExample,
                     i: "sort",
                     e: "li_2line_checkbox_normal",
                     ul: 0
@@ -667,14 +678,7 @@ l = {
                         DE: "Unit des MaxHit, MaxHeal",
                         CN: "MaxHit，MaxHeal 单位",
                     },
-                    m: {
-                        KR: "1k = 1000, 1M = 1000000",
-                        JP: "1k = 1000、1M = 1000000",
-                        EN: "1k = 1000, 1M = 1000000",
-                        FR: "1k = 1000, 1M = 1000000",
-                        DE: "1k = 1000, 1M = 1000000",
-                        CN: "1k = 1000，1M = 1000000",
-                    },
+                    m: d.unitExample,
                     i: "sort",
                     e: "li_2line_checkbox_normal",
                     ul: 0
@@ -777,14 +781,7 @@ l = {
                     ul: 0
                 },
                 hideName: {
-                    tt: {
-                        KR: "이름 숨기기",
-                        JP: "名前を隠す",
-                        EN: "Hide the Name",
-                        FR: "Cacher le nom",
-                        DE: "Namen ausblenden",
-                        CN: "隐藏名称",
-                    },
+                    tt: d.hideName,
                     i: "visibility_off",
                     e: "li_checkbox",
                     ul: 0
@@ -1137,40 +1134,19 @@ l = {
             ul: 1
         },
         color: {
-            tt: {
-                KR: "색",
-                JP: "色",
-                EN: "Color",
-                FR: "Couleur",
-                DE: "Farbe",
-                CN: "颜色",
-            },
+            tt: d.color,
             i: "colorize",
             e: "li_link",
             ul: 1
         },
         opacity: {
-            tt: {
-                KR: "불투명도",
-                JP: "不透明度",
-                EN: "Opacity",
-                FR: "Opacité",
-                DE: "Deckkraft",
-                CN: "透明度",
-            },
+            tt: d.opacity,
             i: "opacity",
             e: "li_link",
             ul: 0
         },
         size: {
-            tt: {
-                KR: "크기",
-                JP: "サイズ",
-                EN: "Size",
-                FR: "Taille",
-                DE: "Größe",
-                CN: "大小",
-            },
+            tt: d.size,
             i: "straighten",
             e: "li_link",
             ul: 0
@@ -1202,14 +1178,7 @@ l = {
             ul: 0
         },
         raid: {
-            tt: {
-                KR: "레이드 모드",
-                JP: "レイドモード",
-                EN: "Raid Mode",
-                FR: "Mode Raid",
-                DE: "Raid Modus",
-                CN: "副本模式",
-            },
+            tt: d.raidMode,
             i: "grid_on",
             e: "li_link",
             ul: 1
@@ -1378,111 +1347,6 @@ l = {
                     e: "li_color",
                     ul: 1
                 },
-                iconSet: {
-                    tt: d.jobIcon,
-                    m: {
-                        glow: {
-                            KR: "글로우",
-                            JP: "輝き",
-                            EN: "Glow",
-                            FR: "Brillant",
-                            DE: "Leuchten",
-                            CN: "发光",
-                        },
-                        antique: {
-                            KR: "앤틱",
-                            JP: "アンティーク",
-                            EN: "Antique",
-                            FR: "Antique",
-                            DE: "Antik",
-                            CN: "古董",
-                        },
-                        frame: {
-                            KR: "프레임",
-                            JP: "フレーム",
-                            EN: "Frame",
-                            FR: "Cadre",
-                            DE: "Rahmen",
-                            CN: "帧",
-                        },
-                        gear: {
-                            KR: "기어",
-                            JP: "ギヤ",
-                            EN: "Gear",
-                            FR: "Equipement",
-                            DE: "Zahnrad",
-                            CN: "齿轮",
-                        },
-                        black: {
-                            KR: "칠흑색",
-                            JP: "ジェットブラック",
-                            EN: "Jet Black",
-                            FR: "Noir de jais",
-                            DE: "Rabenschwarzer",
-                            CN: "煤玉黑",
-                        },
-                        gold: {
-                            KR: "반짝이는 금색",
-                            JP: "シャインゴールド",
-                            EN: "Metallic Gold",
-                            FR: "Or métallique",
-                            DE: "Metallic goldener",
-                            CN: "闪耀金",
-                        },
-                        silver: {
-                            KR: "반짝이는 은색",
-                            JP: "シャインシルバー",
-                            EN: "Metallic Silver",
-                            FR: "Argent métallique",
-                            DE: "Metallic silberner",
-                            CN: "闪耀银",
-                        },
-                        red: {
-                            KR: "달라가브색",
-                            JP: "ダラガブレッド",
-                            EN: "Dalamud Red",
-                            FR: "Rouge Dalamud",
-                            DE: "Dalamudroter Farbe",
-                            CN: "卫月红",
-                        },
-                        orange: {
-                            KR: "노을색",
-                            JP: "サンセットオレンジ",
-                            EN: "Sunset Orange",
-                            FR: "Lueur Orange",
-                            DE: "Abendroter",
-                            CN: "日落橙",
-                        },
-                        green: {
-                            KR: "라임색",
-                            JP: "ライムグリーン",
-                            EN: "Lime Green",
-                            FR: "Vert Citron",
-                            DE: "Limettengrüner",
-                            CN: "青柠绿",
-                        },
-                        blue: {
-                            KR: "오사드 바다색",
-                            JP: "オサードブルー",
-                            EN: "Othard Blue",
-                            FR: "Bleu Othard",
-                            DE: "Othardblauer",
-                            CN: "东洲蓝",
-                        },
-                        purple: {
-                            KR: "포도색",
-                            JP: "グレープパープル",
-                            EN: "Grape Purple",
-                            FR: "Violet Raisin",
-                            DE: "Weintraubenvioletter",
-                            CN: "葡萄紫",
-                        }
-                    },
-                    i: "mood",
-                    e: "li_radio",
-                    p: "color_table",
-                    ul: 0,
-                },
                 tableYOU: {
                     tt: {
                         KR: "이름, 숫자<font class='ex'>　❙ 내 캐릭터</font>",
@@ -1587,295 +1451,10 @@ l = {
             palette: d.palette,
             myColorUse: d.myColorUse,
             myColor: d.myColor,
-            PLD: {
-                tt: {
-                    KR: "나이트 & 검투사",
-                    JP: "ナイト & 剣術士",
-                    EN: "Paladin & Gladiator",
-                    FR: "Paladin & Gladiateur",
-                    DE: "Paladin & Gladiator",
-                    CN: "骑士 & 剑术师",
-                },
-                i: "<img src='./images/icon/frame/PLD.png'/>",
-                e: "li_color",
-                ul: 1
-            },
-            WAR: {
-                tt: {
-                    KR: "전사 & 도끼술사",
-                    JP: "戦士 & 斧術士",
-                    EN: "Warrior & Marauder",
-                    FR: "Guerrier & Maraudeur",
-                    DE: "Krieger & Marodeur",
-                    CN: "战士 & 斧术师",
-                },
-                i: "<img src='./images/icon/frame/WAR.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            DRK: {
-                tt: {
-                    KR: "암흑기사",
-                    JP: "暗黒騎士",
-                    EN: "Dark Knight",
-                    FR: "Chevalier Noir",
-                    DE: "Dunkelritter",
-                    CN: "暗黑骑士",
-                },
-                i: "<img src='./images/icon/frame/DRK.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            GNB: {
-                tt: {
-                    KR: "건브레이커",
-                    JP: "ガンブレイカー",
-                    EN: "Gunbreaker",
-                    FR: "PistoSabreur",
-                    DE: "Revolverklinge",
-                    CN: "绝枪战士",
-                },
-                i: "<img src='./images/icon/frame/GNB.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            WHM: {
-                tt: {
-                    KR: "백마도사 & 환술사",
-                    JP: "白魔道士 & 幻術士",
-                    EN: "White Mage & Conjurer",
-                    FR: "Mage blanc & Elémentaliste",
-                    DE: "Weißmagier & Druide",
-                    CN: "白魔法师 & 幻术师",
-                },
-                i: "<img src='./images/icon/frame/WHM.png'/>",
-                e: "li_color",
-                ul: 1
-            },
-            SCH: {
-                tt: {
-                    KR: "학자",
-                    JP: "学者",
-                    EN: "Scholar",
-                    FR: "Erudit",
-                    DE: "Gelehrter",
-                    CN: "学者",
-                },
-                i: "<img src='./images/icon/frame/SCH.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            AST: {
-                tt: {
-                    KR: "점성술사",
-                    JP: "占星術師",
-                    EN: "Astrologian",
-                    FR: "Astromancien",
-                    DE: "Astrologe",
-                    CN: "占星术士",
-                },
-                i: "<img src='./images/icon/frame/AST.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            SGE: {
-                tt: {
-                    KR: "현자",
-                    JP: "賢者",
-                    EN: "Sage",
-                    FR: "Sage",
-                    DE: "Weise",
-                    CN: "贤者",
-                },
-                i: "<img src='./images/icon/frame/SGE.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            MNK: {
-                tt: {
-                    KR: "몽크 & 격투사",
-                    JP: "モンク & 格闘士",
-                    EN: "Monk & Pugilist",
-                    FR: "Moine & Pugiliste",
-                    DE: "Mönch & Faustkämpfer",
-                    CN: "武僧 & 格斗家",
-                },
-                i: "<img src='./images/icon/frame/MNK.png'/>",
-                e: "li_color",
-                ul: 1
-            },
-            DRG: {
-                tt: {
-                    KR: "용기사 & 창술사",
-                    JP: "竜騎士 & 槍術士",
-                    EN: "Dragoon & Lancer",
-                    FR: "Dragon & Maître d\'hast",
-                    DE: "Dragoon & Pikenier",
-                    CN: "龙骑士 & 枪术师"
-                },
-                i: "<img src='./images/icon/frame/DRG.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            NIN: {
-                tt: {
-                    KR: "닌자 & 쌍검사",
-                    JP: "忍者 & 双剣士",
-                    EN: "Ninja & Rogue",
-                    FR: "Ninja & Voleur",
-                    DE: "Ninja & Schurke",
-                    CN: "忍者 & 双剑师",
-                },
-                i: "<img src='./images/icon/frame/NIN.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            SAM: {
-                tt: {
-                    KR: "사무라이",
-                    JP: "侍",
-                    EN: "Samurai",
-                    FR: "Samouraï",
-                    DE: "Samurai",
-                    CN: "武士",
-                },
-                i: "<img src='./images/icon/frame/SAM.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            RPR: {
-                tt: {
-                    KR: "리퍼",
-                    JP: "リーパー",
-                    EN: "Reaper",
-                    FR: "Faucheur",
-                    DE: "Schnitter",
-                    CN: "钐镰客",
-                },
-                i: "<img src='./images/icon/frame/RPR.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            VPR: {
-                tt: {
-                    KR: "바이퍼",
-                    JP: "ヴァイパー",
-                    EN: "Viper",
-                    FR: "Rôdeur Vipère",
-                    DE: "Viper",
-                    CN: "Viper",
-                },
-                i: "<img src='./images/icon/frame/VPR.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            BRD: {
-                tt: {
-                    KR: "음유시인 & 궁술사",
-                    JP: "吟遊詩人 & 弓術士",
-                    EN: "Bard & Archer",
-                    FR: "Barde & Archer",
-                    DE: "Barde & Waldläufer",
-                    CN: "吟游诗人 & 弓箭手"
-                },
-                i: "<img src='./images/icon/frame/BRD.png'/>",
-                e: "li_color",
-                ul: 1
-            },
-            MCH: {
-                tt: {
-                    KR: "기공사",
-                    JP: "機工士",
-                    EN: "Machinist",
-                    FR: "Machiniste",
-                    DE: "Maschinist",
-                    CN: "机工士"
-                },
-                i: "<img src='./images/icon/frame/MCH.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            DNC: {
-                tt: {
-                    KR: "무도가",
-                    JP: "踊り子 ",
-                    EN: "Dancer",
-                    FR: "Danseur",
-                    DE: "Tänzer",
-                    CN: "舞者"
-                },
-                i: "<img src='./images/icon/frame/DNC.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            BLM: {
-                tt: {
-                    KR: "흑마도사 & 주술사",
-                    JP: "黒魔道士 & 呪術士",
-                    EN: "Black Mage & Thaumaturge",
-                    FR: "Mage noir & Occuliste",
-                    DE: "Schwarzmagier & Thaumaturg",
-                    CN: "黑魔法师 & 咒术师",
-                },
-                i: "<img src='./images/icon/frame/BLM.png'/>",
-                e: "li_color",
-                ul: 1
-            },
-            SMN: {
-                tt: {
-                    KR: "소환사 & 비술사",
-                    JP: "召喚士 & 巴術士",
-                    EN: "Summoner & Arcanist",
-                    FR: "Invocateur & Arcaniste",
-                    DE: "Beschwörer & Hermetiker",
-                    CN: "召唤师 & 秘术师",
-                },
-                i: "<img src='./images/icon/frame/SMN.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            RDM: {
-                tt: {
-                    KR: "적마도사",
-                    JP: "赤魔道士",
-                    EN: "Red Mage",
-                    FR: "Mage rouge",
-                    DE: "Rotmagier",
-                    CN: "赤魔法师",
-                },
-                i: "<img src='./images/icon/frame/RDM.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            PCT: {
-                tt: {
-                    KR: "픽토맨서",
-                    JP: "ピクトマンサー",
-                    EN: "Pictomancer",
-                    FR: "Pictomancien",
-                    DE: "Piktomant",
-                    CN: "Pictomancer",
-                },
-                i: "<img src='./images/icon/frame/PCT.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            BLU: {
-                tt: {
-                    KR: "청마도사",
-                    JP: "青魔道士",
-                    EN: "Blue Mage",
-                    FR: "Mage bleu",
-                    DE: "Blaumagier",
-                    CN: "靑魔法师",
-                },
-                i: "<img src='./images/icon/frame/BLU.png'/>",
-                e: "li_color",
-                ul: 0
-            },
+            ...jobColorMenu(['TANK', 'HEALER', 'DPS']),
             pet: {
                 tt: d.graph_pet,
-                i: "<img src='./images/icon/frame/AVA.png'/>",
+                i: "<img src='" + HaeruCore.iconSrc('AVA') + "'/>",
                 e: "li_color",
                 ul: 1
             },
@@ -1893,149 +1472,7 @@ l = {
             },
             CBO: d.CBO,
             LMB: d.LMB,
-            CRP: {
-                tt: {
-                    KR: "목수",
-                    JP: "木工師",
-                    EN: "Carpenter",
-                    FR: "Menuisier",
-                    DE: "Zimmerer",
-                    CN: "刻木匠",
-                },
-                i: "<img src='./images/icon/frame/CRP.png'/>",
-                e: "li_color",
-                ul: 1
-            },
-            BSM: {
-                tt: {
-                    KR: "대장장이",
-                    JP: "鍛冶師",
-                    EN: "Blacksmith",
-                    FR: "Forgeron",
-                    DE: "Grobschmied",
-                    CN: "锻铁匠",
-                },
-                i: "<img src='./images/icon/frame/BSM.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            ARM: {
-                tt: {
-                    KR: "갑주제작사",
-                    JP: "甲冑師",
-                    EN: "Armorer",
-                    FR: "Armurier",
-                    DE: "Plattner",
-                    CN: "铸甲匠",
-                },
-                i: "<img src='./images/icon/frame/ARM.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            GSM: {
-                tt: {
-                    KR: "보석공예가",
-                    JP: "彫金師",
-                    EN: "Goldsmith",
-                    FR: "Orfèvre",
-                    DE: "Goldschmied",
-                    CN: "雕金匠",
-                },
-                i: "<img src='./images/icon/frame/GSM.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            LTW: {
-                tt: {
-                    KR: "가죽공예가",
-                    JP: "革細工師",
-                    EN: "Leatherworker",
-                    FR: "Tanneur",
-                    DE: "Gerber",
-                    CN: "制革匠",
-                },
-                i: "<img src='./images/icon/frame/LTW.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            WVR: {
-                tt: {
-                    KR: "재봉사",
-                    JP: "裁縫師",
-                    EN: "Weaver",
-                    FR: "Couturier",
-                    DE: "Weber",
-                    CN: "裁衣匠",
-                },
-                i: "<img src='./images/icon/frame/WVR.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            ALC: {
-                tt: {
-                    KR: "연금술사",
-                    JP: "錬金術師",
-                    EN: "Alchemist",
-                    FR: "Alchimiste",
-                    DE: "Alchemist",
-                    CN: "炼金术士",
-                },
-                i: "<img src='./images/icon/frame/ALC.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            CUL: {
-                tt: {
-                    KR: "요리사",
-                    JP: "調理師",
-                    EN: "Culinarian",
-                    FR: "Cuisinier",
-                    DE: "Gourmet",
-                    CN: "烹调师",
-                },
-                i: "<img src='./images/icon/frame/CUL.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            MIN: {
-                tt: {
-                    KR: "광부",
-                    JP: "採掘師",
-                    EN: "Miner",
-                    FR: "Mineur",
-                    DE: "Minenarbeiter",
-                    CN: "采矿工",
-                },
-                i: "<img src='./images/icon/frame/MIN.png'/>",
-                e: "li_color",
-                ul: 1
-            },
-            BTN: {
-                tt: {
-                    KR: "원예가",
-                    JP: "園芸師",
-                    EN: "Botanist",
-                    FR: "Botaniste",
-                    DE: "Gärtner",
-                    CN: "园艺工",
-                },
-                i: "<img src='./images/icon/frame/BTN.png'/>",
-                e: "li_color",
-                ul: 0
-            },
-            FSH: {
-                tt: {
-                    KR: "어부",
-                    JP: "漁師",
-                    EN: "Fisher",
-                    FR: "Pêcheur",
-                    DE: "Fischer",
-                    CN: "捕鱼人",
-                },
-                i: "<img src='./images/icon/frame/FSH.png'/>",
-                e: "li_color",
-                ul: 0
-            }
+            ...jobColorMenu(['CRAFTER', 'GATHER'])
         },
         role: {
             palette: d.palette,
@@ -2061,7 +1498,7 @@ l = {
             },
             pet: {
                 tt: d.graph_pet,
-                i: "<img src='./images/icon/frame/AVA.png'/>",
+                i: "<img src='" + HaeruCore.iconSrc('AVA') + "'/>",
                 e: "li_color",
                 ul: 1,
             },
@@ -2088,7 +1525,7 @@ l = {
                     DE: "Handwerker",
                     CN: "能工巧匠",
                 },
-                i: "<img src='./images/icon/frame/CRP.png'/>",
+                i: "<img src='" + HaeruCore.iconSrc('CRP') + "'/>",
                 e: "li_color",
                 ul: 1,
             },
@@ -2101,7 +1538,7 @@ l = {
                     DE: "Sammler",
                     CN: "大地使者",
                 },
-                i: "<img src='./images/icon/frame/BTN.png'/>",
+                i: "<img src='" + HaeruCore.iconSrc('BTN') + "'/>",
                 e: "li_color",
                 ul: 0,
             }
@@ -2129,7 +1566,7 @@ l = {
             },
             pet: {
                 tt: d.graph_pet,
-                i: "<img src='./images/icon/frame/AVA.png'/>",
+                i: "<img src='" + HaeruCore.iconSrc('AVA') + "'/>",
                 e: "li_color",
                 ul: 1
             },
@@ -2959,7 +2396,7 @@ l = {
                         JP: "My HPS",
                         EN: "My HPS",
                         FR: "My HPS",
-                        HE: "My HPS",
+                        DE: "My HPS",
                         CN: "My HPS",
                     },
                     e: "li_checkbox",
@@ -3314,14 +2751,7 @@ l = {
             p: "raid",
             inner: {
                 view24_Number: {
-                    tt: {
-                        KR: "레이드 모드",
-                        JP: "レイドモード",
-                        EN: "Raid Mode",
-                        FR: "Mode Raid",
-                        DE: "Raid Modus",
-                        CN: "副本模式",
-                    },
+                    tt: d.raidMode,
                     msg: {
                         KR: "파티원이 ★명 이상일 때 테이블을 간단히 표시",
                         JP: "★人以上のパーティーでテーブルを簡略化する",
@@ -3364,14 +2794,7 @@ l = {
             }
         },
         tab_color: {
-            tt: {
-                KR: "색",
-                JP: "色",
-                EN: "Color",
-                FR: "Couleur",
-                DE: "Farbe",
-                CN: "颜色",
-            },
+            tt: d.color,
             e: "tab_btn",
             w: 25,
             p: "raid",
@@ -3417,14 +2840,7 @@ l = {
             }
         },
         tab_opacity: {
-            tt: {
-                KR: "불투명도",
-                JP: "不透明度",
-                EN: "Opacity",
-                FR: "Opacité",
-                DE: "Deckkraft",
-                CN: "透明度",
-            },
+            tt: d.opacity,
             e: "tab_btn",
             w: 25,
             p: "raid",
@@ -3464,14 +2880,7 @@ l = {
             }
         },
         tab_size: {
-            tt: {
-                KR: "크기",
-                JP: "サイズ",
-                EN: "Size",
-                FR: "Taille",
-                DE: "Größe",
-                CN: "大小",
-            },
+            tt: d.size,
             e: "tab_btn",
             w: 25,
             p: "raid",
@@ -4013,3 +3422,32 @@ l = {
     }
 }
 
+
+/**
+ * 그래프 색 메뉴의 직업 항목 (공용 직업 정보 shared/jobs.js에서 만든다).
+ * 1차 클래스는 2차 직업 이름 옆에 붙이고 ("나이트 & 검술사"), 거리 구분(탱커 · 힐러 · 근딜 …)이 바뀔 때마다 묶음을 새로 연다.
+ */
+function jobColorMenu(roles) {
+    const LANG = { KR: 'ko', JP: 'ja', EN: 'en', FR: 'fr', DE: 'de', CN: 'zh' };
+    const jobs = HaeruCore.jobs;
+    const codes = Object.keys(jobs);
+    const menu = {};
+    let lastRange = '';
+    for (const code of codes) {
+        const job = jobs[code];
+        if (job.baseJob || roles.indexOf(job.role) < 0) continue;
+        // 1차 클래스는 2차 직업 이름 옆에 붙인다 ("나이트 & 검술사")
+        const bases = codes.filter((base) => jobs[base].baseJob == code);
+        const tt = {};
+        for (const key of Object.keys(LANG))
+            tt[key] = [code].concat(bases).map((c) => jobs[c].name[LANG[key]]).join(' & ');
+        menu[code] = {
+            tt: tt,
+            i: `<img src='${HaeruCore.iconSrc(code)}'/>`,
+            e: 'li_color',
+            ul: job.range != lastRange ? 1 : 0
+        };
+        lastRange = job.range;
+    }
+    return menu;
+}

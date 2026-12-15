@@ -47,7 +47,6 @@ Mopi2 = {
         rd_graphBL: 1,
         rd_graphBR: 1,
         pattern: "cross",
-        iconSet: "glow",
         btn_Capture: 0,
         btn_History: 0,
         btn_RequestEnd: 0,
@@ -119,47 +118,10 @@ Mopi2 = {
         tableBorderYOU: "000000",
         tableBorderOther: "000000",
         myColor: "03A9F4",
-        PLD: "7B9AA2",
-        WAR: "A91A16",
-        DRK: "682531",
-        GNB: "796D30",
-        WHM: "BDBDBD",
-        SCH: "32307B",
-        AST: "B1561C",
-        SGE: "85C4D4",
         ds: "4dd0e1",
         oh: "ef5350",
-        MNK: "B38915",
-        DRG: "3752D8",
-        NIN: "EE2E48",
-        SAM: "E45A0F",
-        RPR: "EADD6F",
-        VPR: "863E25",
-        BRD: "ADC551",
-        MCH: "148AA9",
-        DNC: "E2B0AF",
-        BLM: "674598",
-        SMN: "32670B",
-        RDM: "AC2997",
-        PCT: "D36A6D",
-        BLU: "183D9A",
-        LMB: "FFBB00",
         CBO: "757575",
         pet: "000000",
-        CRP: "454545",
-        BSM: "454545",
-        ARM: "454545",
-        GSM: "454545",
-        LTW: "454545",
-        WVR: "454545",
-        ALC: "454545",
-        CUL: "454545",
-        BTN: "303030",
-        MIN: "303030",
-        FSH: "303030",
-        Tanker: "475ECE",
-        Healer: "467837",
-        DPS: "813B3C",
         Crafter: "454545",
         Gathering: "303030",
         YOU: "607D8B",
@@ -627,4 +589,20 @@ Mopi2 = {
             HPS: 0
         }
     }
+}
+
+// 직업 · 역할 · 리미트 브레이크 기본 색은 HaeruBoard 색(shared/jobs.js)
+// 기본값이라 처음 쓰는 사람과 설정을 초기화한 사람에게만 적용된다 (저장된 색은 ui.js addOption이 그대로 둔다)
+{
+    const hex = (color) => color.replace('#', '').toUpperCase();
+    const JOB_COLOR_ROLES = ['TANK', 'HEALER', 'DPS', 'CRAFTER', 'GATHER'];
+    for (const job of Object.keys(HaeruCore.jobs)) {
+        const meta = HaeruCore.jobs[job];
+        if (!meta.baseJob && JOB_COLOR_ROLES.indexOf(meta.role) >= 0)
+            Mopi2.Color[job] = hex(HaeruCore.color(job));
+    }
+    Mopi2.Color.Tanker = hex(HaeruCore.roleColors.TANK);
+    Mopi2.Color.Healer = hex(HaeruCore.roleColors.HEALER);
+    Mopi2.Color.DPS = hex(HaeruCore.roleColors.DPS);
+    Mopi2.Color.LMB = hex(HaeruCore.color('LMB'));
 }

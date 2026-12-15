@@ -1,891 +1,298 @@
-var init = new Object(),
-    lang = null,
-    parent = '',
-    view = 'main',
-    time = 0,
-    toast = 0
-var sVal = {
-    now: 0,
-    pre: 0,
-    old: 0
-}
-history.pushState(null, null, location.href);
-window.onpopstate = function () {
-    history.go(1)
-}
-$().ready(function () {
-    if (localStorage.getItem("Mopi2_HAERU") == null) {
-        localStorage.clear();
-        localStorage.setItem("Mopi2_HAERU", JSON.stringify(Mopi2))
-    }
-    init = JSON.parse(localStorage.getItem("Mopi2_HAERU"))
-    addOption()
-    lang = init.q.Lang
+// 모피모피 화면: 시작, 설정 저장, 버튼 · 메뉴 명령, 알림(toast), 자동 숨김, 창 크기, 이벤트 연결.
+// 설정 화면의 항목 그리기 · 값 바꾸기는 settings.js, 전투 표는 process.js, 디자인 입히기는 theme.js
 
+const STORAGE_KEY = 'Mopi2_HAERU';
+const BACKUP_KEY = 'backup';
+const HANDLE_IMAGE = 'url(./images/handle.svg)';
+const FADE_MS = 150;
+const TOAST_MS = 3000;
+const MENU_HEIGHT = '23.8rem'; // 드롭다운 메뉴 항목이 5개보다 많으면 이 높이로 스크롤
+const MENU_VISIBLE_ITEMS = 5;
+
+let settings = {}; // 저장된 설정 (Mopi2_HAERU)
+let lang = null; // 화면 언어 (KR · JP · EN · DE · FR · CN)
+let view = 'main'; // main · history · settings. 미리보기를 잠깐 다시 그릴 때 preview24 · ani
+let backTarget = ['Back', 'main']; // 설정 화면 뒤로 버튼이 실행할 명령
+let autoHideTimer = 0;
+let toastTimers = [];
+/** 설정 화면 스크롤 위치: now 지금, pre 한 단계 위 화면, old 설정 첫 화면 */
+const scrollMemory = { now: 0, pre: 0, old: 0 };
+
+const dom = {
+    wrap: document.getElementById('wrap'),
+    dropdown: qs('.dropdown'),
+    menu: qs('.dropdown ul'),
+    blackBg: document.getElementById('blackBg'),
+    tooltip: document.getElementById('tooltip'),
+    toast: qs('.toast'),
+    scrollArea: qs('.scrollArea'),
+    previewArea: qs('.previewArea'),
+    tabArea: qs('.tabArea'),
+};
+
+// ── 설정 저장 ─────────────────────────────────────────────────
+
+function saveSettings() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+}
+
+function loadSettings() {
+    if (localStorage.getItem(STORAGE_KEY) == null) {
+        localStorage.clear();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Mopi2));
+    }
+    settings = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    addMissingSettings();
+    lang = settings.q.Lang;
     // 2024-12-09 레이드 변환 인원수 늘림
-    if(init.q.view24_Number == 10) {
-        init.q.view24_Number = 14; 
-    }
-    
-    initOverlay()
-});
-function addOption() {
-    var qVal = ['bar_position_DPS', 'mhh_unit', 'dmgType', 'view24_Number', 'time_italic', 'target_italic', 'rps_italic', 'header_italic', 'body_italic', 'iconSet', 'borderTextType', 'max_unit', 'act_md', 'act_mh']
-    var RangeVal = ['tableLineVer', 'sizeLineVer', 'view24TableYOU', 'view24TableOther', 'view24BgYOU', 'view24BgOther', 'size24BodyNameText', 'size24BodyDataText', 'size24BodyIcon', 'size24TableSlice', 'size24TableHeight', 'size24TableIdxWd']
-    var colorVal = ['VPR', 'PCT', 'RPR', 'SGE', 'DNC', 'GNB', 'BLU', 'tableLineVer', 'tableBorderYOU', 'tableBorderOther', 'view24TableYOU', 'view24TableOther', 'view24BgYOU', 'view24BgOther']
-    putValue(qVal, 'q')
-    putValue(RangeVal, 'Range')
-    putValue(colorVal, 'Color')
-    if (!init.ColData.Class.hasOwnProperty("width")) {
-        init.ColData = Mopi2.ColData;
-        init.Order = Mopi2.Order;
-    }
-    SubOption()
+    if (settings.q.view24_Number == 10) settings.q.view24_Number = 14;
 }
-function putValue(arr, c) {
-    for (var i in arr) {
-        if (init[c][arr[i]] == undefined)
-            init[c][arr[i]] = Mopi2[c][arr[i]]
-    }
-}
-function SubOption() {
-    for (var i in init.q) {
-        if (i.indexOf("Cell") > -1) {
-            delete init.q[i];
+
+const clone = (value) => JSON.parse(JSON.stringify(value));
+
+/** 저장된 설정에 없는 항목(새 설정 · 새 직업 색)은 기본값으로 채우고, 없어진 항목은 지운 뒤 저장한다 */
+function addMissingSettings() {
+    for (const group of ['q', 'Range', 'Color']) {
+        for (const key of Object.keys(Mopi2[group])) {
+            if (settings[group][key] == undefined) settings[group][key] = Mopi2[group][key];
         }
     }
-    for (var i in init.Range) {
-        if (i.indexOf("Cell") > -1) {
-            delete init.Range[i];
+    // 열 너비가 없던 옛 열 설정은 기본 열로
+    if (!Object.prototype.hasOwnProperty.call(settings.ColData.Class, 'width')) {
+        settings.ColData = clone(Mopi2.ColData);
+        settings.Order = clone(Mopi2.Order);
+    }
+    removeOldSettings();
+}
+
+/** 옛 열 설정(이름에 Cell이 들어간 항목)을 지우고 저장한다 */
+function removeOldSettings() {
+    for (const group of ['q', 'Range']) {
+        for (const key of Object.keys(settings[group])) {
+            if (key.indexOf('Cell') > -1) delete settings[group][key];
         }
     }
-    localStorage.setItem("Mopi2_HAERU", JSON.stringify(init))
+    saveSettings();
 }
-function initOverlay(val) {
-    if (val != undefined) {
-        init.q.Lang = val;
-        lang = val;
-        localStorage.setItem("Mopi2_HAERU", JSON.stringify(init))
-        callToast('submit', 0, 3000)
+
+function resetSettings() {
+    const savedLang = settings.q.Lang;
+    if (!confirm(l.msg.initConfirm.m[lang])) return;
+    callToast('init', 0, TOAST_MS);
+    setTimeout(() => {
+        localStorage.clear();
+        const defaults = clone(Mopi2);
+        defaults.q.Lang = savedLang;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
+        settings = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        lang = settings.q.Lang;
+        runCommand('settings');
+        dom.scrollArea.scrollTop = 0;
+    }, 100);
+}
+
+function backupSettings() {
+    settings.q.backupDate = new Date();
+    localStorage.setItem(BACKUP_KEY, JSON.stringify(settings));
+    saveSettings();
+    setText('#backup .gVal', String(settings.q.backupDate));
+    callToast('backup', 500, TOAST_MS);
+}
+
+function restoreSettings() {
+    if (!localStorage.getItem(BACKUP_KEY)) {
+        callToast('noData', 0, TOAST_MS);
+        return;
+    }
+    callToast('restore', 500, TOAST_MS);
+    setTimeout(() => {
+        settings = JSON.parse(localStorage.getItem(BACKUP_KEY));
+        addMissingSettings();
+        lang = settings.q.Lang;
+        runCommand('settings');
+        dom.scrollArea.scrollTop = 0;
+    }, 100);
+}
+
+// ── 첫 화면 ───────────────────────────────────────────────────
+
+/** 첫 화면을 그린다. langCode를 주면(알림 화면의 언어 링크) 그 언어로 바꾼다 */
+function initOverlay(langCode) {
+    if (langCode != undefined) {
+        settings.q.Lang = langCode;
+        lang = langCode;
+        saveSettings();
+        callToast('submit', 0, TOAST_MS);
     }
     if (lastCombat == null) {
-        $('[name=time]').text('00:00')
-        $('[name=target]').text(l.NAV.main.tt.target[lang])
-        $('[name=rps]').text(l.NAV.main.tt.rps[lang])
-        $('.btn_wrap').show()
-        for (var i in l.Notice) {
-            if (lang == "KR")
-                $('#' + i).html(l.Notice[i][lang])
-            else
-                $('#' + i).html(l.Notice[i].EN)
-        }
+        setText('[name=time]', '00:00');
+        setText('[name=target]', l.NAV.main.tt.target[lang]);
+        setText('[name=rps]', l.NAV.main.tt.rps[lang]);
+        fadeIn('.btn_wrap');
+        // 알림 글: 그 언어 글이 없으면 영어 (머리글 · 버전 줄은 한국어와 영어만 있다)
+        for (const id of Object.keys(l.Notice)) document.getElementById(id).innerHTML = l.Notice[id][lang] ?? l.Notice[id].EN;
     } else {
-        $('[name=notice]').fadeOut(0)
-        $('.btn_wrap').show()
-        update(lastDPS, lastHPS)
+        fadeOut('[name=notice]');
+        fadeIn('.btn_wrap');
+        update(lastDPS, lastHPS);
     }
-    resizeWindow(view)
-    hiddenTable()
-    if (init.q.arrow)
-        $('#wrap').css({ 'background-image': 'url(./images/handle.svg)' })
-    ui()
+    resizeWindow(view);
+    hiddenTable();
+    if (settings.q.arrow) dom.wrap.style.backgroundImage = HANDLE_IMAGE;
+    ui();
 }
-$('.scrollArea').scroll(function () {
-    sVal.now = $('.scrollArea').scrollTop();
-});
-$('.dropdown ul').scroll(function () {
-    if ($(this)[0].childElementCount > 5) {
-        if ($(this).scrollTop() == 0) {
-            $('#gradU').fadeOut(0)
-            $('#gradD').fadeIn(0)
-        } else {
-            if ($(this)[0].scrollHeight <= Math.ceil($(this).height()) + Math.ceil($(this).scrollTop())) {
-                $('#gradD').fadeOut(0)
-                $('#gradU').fadeIn(0)
-            } else {
-                $('#gradU').fadeIn(0)
-                $('#gradD').fadeIn(0)
-            }
-        }
-    }
-});
-function resizeDropdown() {
-    if ($('.dropdown ul')[0].childElementCount > 5) {
-        $('.dropdown ul').scrollTop(0)
-        $('.dropdown ul').css('height', '23.8rem');
-        $('#gradD').fadeIn(0);
-    } else
-        $('#gradU,#gradD').fadeOut(0)
-}
-$('[name=More]').unbind("click").bind("click", function () {
-    $('.dropdown').fadeIn(0);
-    $('#blackBg').fadeIn(150);
-    createDOM('dr_nav', null, $(this).parent().parent().attr('name'))
-    resizeWindow(view)
-});
-$('#blackBg').unbind("click").bind("click", function () {
-    $('.dropdown, #blackBg').fadeOut(0);
-    $('.dropdown ul').css('height', '');
-    localStorage.setItem('Mopi2_HAERU', JSON.stringify(init))
-    //오버레이가 계속 업데이트되서 히스토리 진입 시 최신 데이터로 덮어씀을 방지
-    //if (lastCombat != null && view == "main")
-    //    update(lastDPS, lastHPS)
-});
-$(window).on("orientationchange", function () {
-    resizeWindow(view)
-});
-$(window).resize(function () {
-    resizeWindow(view)
-});
+
+// ── 창 크기 ───────────────────────────────────────────────────
+
+/** 스크롤 영역 높이를 창 높이에 맞춘다 (위쪽 막대 · 미리보기 · 탭을 뺀 나머지) */
 function resizeWindow(flag) {
-    if (init.q.view24 && lastCombat != null && lastCombat.partys >= init.q.view24_Number) {
-        /*
-        if (window.innerWidth % init.Range.size24TableSlice != 0) {
-            var w = window.innerWidth % init.Range.size24TableSlice
-            $('.rRow .rCell').css('width', parseFloat(100 / init.Range.size24TableSlice) + '%')
-            for (var i = 0; i < w; i++)
-                $('.rRow .rCell:nth-child(' + parseInt(i + 1) + ')').css('width', '-webkit-calc(' + parseFloat(100 / init.Range.size24TableSlice) + '%' + ' + 1px)')
-        } else
-            $('.rRow .rCell').css('width', parseFloat(100 / init.Range.size24TableSlice) + '%')
-        */
-        $('.rRow').css({display: 'grid', 'grid-template-columns': `repeat(${init.Range.size24TableSlice}, 1fr)`});
-        $('.rRow .rCell').css({width: '100%'});
-    }
+    updateThemeStyle();
+    const height = (...elements) => `calc(100vh - ${elements.map((el) => el.offsetHeight + 'px').join(' - ')})`;
     if (flag == 'settings') {
-        $('.scrollArea').css('height', '-webkit-calc(100vh - ' + $('nav[name=settings]')[0].offsetHeight + 'px - ' + $('.previewArea')[0].offsetHeight + 'px - ' + $('.tabArea')[0].offsetHeight + 'px)')
+        dom.scrollArea.style.height = height(qs('nav[name=settings]'), dom.previewArea, dom.tabArea);
     } else if (flag == 'history') {
-        $('#HISTORYBody').css('height', '-webkit-calc(100vh - ' + $('nav[name=history]')[0].offsetHeight + 'px - ' + $('#HISTORYHeader')[0].offsetHeight + 'px)')
+        document.getElementById('HISTORYBody').style.height = height(qs('nav[name=history]'), document.getElementById('HISTORYHeader'));
     } else {
-        $('#update').css('height', '-webkit-calc(100vh - ' + $('nav[name=main]')[0].offsetHeight + 'px - ' + $('#strong')[0].offsetHeight + 'px - ' + $('#tip')[0].offsetHeight + 'px)')
+        document.getElementById('update').style.height = height(qs('nav[name=main]'), document.getElementById('strong'), document.getElementById('tip'));
     }
 }
+
+let resizeFrame = 0;
+/** 창 크기 이벤트는 한 프레임에 한 번만 */
+function onWindowResize() {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        resizeWindow(view);
+    });
+}
+
 function toggleFullScreen() {
-    if (!document.fullscreenElement && !document.mozFullScreenElement && !document.webkitFullscreenElement) {
-        if (document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen()
-        } else if (document.documentElement.mozRequestFullScreen) {
-            document.documentElement.mozRequestFullScreen()
-        } else if (document.documentElement.webkitRequestFullscreen) {
-            document.documentElement.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT)
-        }
-    } else {
-        if (document.cancelFullScreen) {
-            document.cancelFullScreen()
-        } else if (document.mozCancelFullScreen) {
-            document.mozCancelFullScreen()
-        } else if (document.webkitCancelFullScreen) {
-            document.webkitCancelFullScreen()
-        }
-    }
+    const doc = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (doc.requestFullscreen) doc.requestFullscreen();
+        else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+    } else if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitCancelFullScreen) document.webkitCancelFullScreen();
 }
-$('nav[name=main] div[name=More]').on({
-    mouseover: function () {
-        if ($(this).attr('name') == 'More') {
-            if (lastCombat != null && String(lastCombat.isActive) == "true")
-                $(this).parent().find('div:not([name=History])').fadeIn(150)
-            else
-                $(this).parent().find('div').fadeIn(150)
-        }
-    }
-});
-$('nav[name=main] .btn_wrap').on({
-    mouseleave: function () {
-        $(this).find('div i').removeClass('flash animated');
-        var arr = ['Capture', 'RequestEnd', 'History']
-        for (var i in arr) {
-            if (init.q['btn_' + arr[i]] == 1)
-                $('nav[name=main] div[name=' + arr[i] + ']').fadeIn(150)
-            else
-                $('nav[name=main] div[name=' + arr[i] + ']').fadeOut(150)
-        }
-    }
-});
-$('.btn_wrap div').on({
-    mouseover: function () {
-        if (init.q.tooltips) {
-            $('#tooltip').html(l.NAV[view].btn[$(this).attr('name')].m[lang])
-            $('#tooltip').show().css('display', 'block')
-        }
-    },
-    mouseleave: function () {
-        $('#tooltip').hide()
-    }
-});
+
+// ── 알림 · 자동 숨김 ──────────────────────────────────────────
+
+/** 알림: start ms 뒤에 보이고 end ms에 사라진다 (설정에서 알림을 끄면 안 보인다) */
 function callToast(id, start, end) {
-    if (init.q.toast) {
-
-        $('.toast').removeClass('on');
-        clearTimeout(toast)
-        toast = setTimeout(function () {
-            $('.toast').fadeIn(0);
-            $('.toast').html(l.msg[id].m[lang])
-            $('.toast').addClass('on');
-        }, start)
-        toast = setTimeout(function () {
-            $('.toast').removeClass('on');
-            $('.toast').fadeOut(150);
-        }, end)
-    }
-    $('.toast').unbind("click").bind("click", function () {
-        $('.toast').removeClass('on');
-        $('.toast').fadeOut(150);
-    });
+    if (!settings.q.toast) return;
+    dom.toast.classList.remove('on');
+    toastTimers.forEach(clearTimeout);
+    toastTimers = [
+        setTimeout(() => {
+            fadeIn(dom.toast);
+            dom.toast.innerHTML = l.msg[id].m[lang];
+            dom.toast.classList.add('on');
+        }, start),
+        setTimeout(hideToast, end),
+    ];
 }
-$("html").unbind("click").bind("click", function () {
-    if (init.q.autoHide && view != 'settings') {
-        hiddenTable()
-    } else
-        clearTimeout(time)
-})
+
+function hideToast() {
+    dom.toast.classList.remove('on');
+    fadeOut(dom.toast, FADE_MS);
+}
+
+/**
+ * 자동 숨김: 전투가 끝나고(또는 전투 전) 설정한 분이 지나면 표를 숨긴다. 화면을 누르면 다시 보이고 시간을 다시 잰다.
+ * 전투 중에는 숨기지 않는다
+ */
 function hiddenTable() {
-    clearTimeout(time)
-    $('.toast').removeClass('on')
-    $('.toast').fadeOut(0);
-    if (init.q.autoHide && view != 'settings') {
-        if (lastCombat != null) {
-            if (String(lastCombat.isActive) == "true") {
-                if (view == 'history')
-                    $('div[name=history]').fadeOut(0)
-                else
-                    $('div[name=main]').fadeIn(0)
-            }
-            else {
-                if (view == 'history')
-                    $('div[name=history]').fadeIn(0)
-                else
-                    $('div[name=main]').fadeIn(0)
-                time = setTimeout(function () {
-                    if (view == 'history')
-                        $('div[name=history]').fadeOut(150)
-                    else {
-                        if ($('#blackBg').css('display') == "block")
-                            $('#blackBg').trigger('click')
-                        $('div[name=main]').fadeOut(150)
-                    }
-                    callToast('hiddenTable', 0, 3000)
-                }, init.Range.autoHideTime * 60000)
-            }
-        }
-        else {
-            if (view == 'history')
-                $('div[name=history]').fadeIn(0)
-            else
-                $('div[name=notice]').fadeIn(0)
+    clearTimeout(autoHideTimer);
+    dom.toast.classList.remove('on');
+    fadeOut(dom.toast);
+    if (!settings.q.autoHide || view == 'settings') return;
+    const panel = view == 'history' ? 'div[name=history]' : lastCombat != null ? 'div[name=main]' : 'div[name=notice]';
+    if (lastCombat != null && String(lastCombat.isActive) == 'true') {
+        if (view == 'history') fadeOut(panel);
+        else fadeIn(panel);
+        return;
+    }
+    fadeIn(panel);
+    autoHideTimer = setTimeout(() => {
+        if (view != 'history' && getComputedStyle(dom.blackBg).display == 'block') closeDropdown();
+        fadeOut(panel, FADE_MS);
+        callToast('hiddenTable', 0, TOAST_MS);
+    }, settings.Range.autoHideTime * 60000);
+}
 
-            time = setTimeout(function () {
-                if (view == 'history')
-                    $('div[name=history]').fadeOut(150)
-                else {
-                    if ($('#blackBg').css('display') == "block")
-                        $('#blackBg').trigger('click')
-                    $('div[name=notice]').fadeOut(150)
-                }
-                callToast('hiddenTable', 0, 3000)
-            }, init.Range.autoHideTime * 60000)
-        }
-    }
+function onPageClick() {
+    if (settings.q.autoHide && view != 'settings') hiddenTable();
+    else clearTimeout(autoHideTimer);
 }
-function ctrlPreview(flag) {
-    if (flag == true) {
-        init.q.preview = 1;
-        if ($('.previewArea')[0].innerHTML == "")
-            createDOM('preview')
-        else
-            ui()
 
-        if (init.q.view24_Number == 1)
-            toggleRaidMode(1)
-    } else {
-        init.q.preview24 = 0;
-        init.q.preview = 0;
-        $('.previewArea').html('')
-        resizeWindow(view)
-    }
-}
-function toggleRaidMode(val) {
-    if (val) {
-        $('#preview24 .switch').addClass('hover')
-        $('#preview24 td:first-child').css('color', '#' + init.Color.accent)
-        init.q.preview24 = 1
-        view = 'preview24'
-    } else {
-        $('#preview24 .switch').removeClass('hover')
-        $('#preview24 td:first-child').css('color', 'rgba(189,189,189,.5)')
-        init.q.preview24 = 0
-    }
-    if (init.q.preview) {
-        update(previewDPS, previewHPS)
-        view = 'settings'
-    } else
-        ui()
-}
-function togglePreview() {
-    if (init.q.preview == 1)
-        ctrlPreview(1)
-    else
-        ctrlPreview(0)
-}
-function duCheckMsg(flag, tab1, tab2) {
-    var tmp = ''
-    var obj = l[tab1]['tab_' + tab2].inner[flag + 'filter']
-    if (init.q[flag + '_T'] == 1)
-        tmp += obj.dr[flag + '_T'].tt[lang] + l.msg.comma.m[lang]
-    if (init.q[flag + '_H'] == 1)
-        tmp += obj.dr[flag + '_H'].tt[lang] + l.msg.comma.m[lang]
-    if (init.q[flag + '_D'] == 1)
-        tmp += obj.dr[flag + '_D'].tt[lang] + l.msg.comma.m[lang]
-    if (init.q[flag + '_M'] == 1)
-        tmp += obj.dr[flag + '_M'].tt[lang] + l.msg.comma.m[lang]
-    if (init.q[flag + '_C'] == 1)
-        tmp += obj.dr[flag + '_C'].tt[lang] + l.msg.comma.m[lang]
-    if (lang == 'JP')
-        tmp = tmp.slice(0, -1)
-    else
-        tmp = tmp.slice(0, -2)
+// ── 드롭다운 메뉴 ─────────────────────────────────────────────
 
-    $('li#' + flag + 'filter .gVal').text(tmp)
-    if (init.q.preview) {
-        update(previewDPS, previewHPS)
-        resizeWindow(view)
-    }
+function openDropdown() {
+    fadeIn(dom.dropdown);
+    fadeIn(dom.blackBg, FADE_MS);
 }
-function getOrder(selector, container) {
-    var order = [];
-    $(selector, container).each(function () {
-        order.push(this.id);
-    });
-    return order;
-}
-function createKeys() {
-    var ui = copyObject(init)
-    var del = ['Lang', 'fTime', 'fTarget', 'fRPS', 'fHd', 'fBody', 'resolution', 'overlayBg', 'overlayBgImg', 'overlayBgSize', 'overlayBgRepeat', 'backupDate', 'autoHide', 'tooltips', 'toast', 'keyboard', 'preview', 'preview24', 'swap', 'hideName', 'pets', 'view24', 'view24_Number']
-    for (var i in ui) {
-        if (i != 'Color' && i != 'Range' && i != 'q')
-            delete ui[i]
-    }
-    for (var i in del)
-        delete ui.q[del[i]]
-    delete ui.Range.autoHideTime
-    var tmp = new Object()
-    for (var i in ui) {
-        tmp[i] = {}
-        for (var j in ui[i]) {
-            tmp[i][j] = ui[i][j]
-        }
-    }
-    return tmp
-}
-function applyKeys(data) {
-    try {
-        var obj = JSON.parse(data)
-        if (obj[0] != null) {
-            callToast('notData', 500, 3000)
-            return
-        }
-    } catch (e) {
-        if (e instanceof SyntaxError) {
-            if (data == '')
-                callToast('noInput', 500, 3000)
-            else
-                callToast('notData', 500, 3000)
-            return
-        }
-    }
-    for (var i in obj) {
-        if (i == 'q' || i == 'Color' || i == 'Range') {
-            for (var j in obj[i]) {
-                init[i][j] = obj[i][j]
-            }
-        }
-    }
-    delete obj
-    SubOption()
-    callToast('submit', 500, 3000)
-}
-function copyObject(obj) {
-    if (obj === null || typeof obj !== 'object')
-        return obj;
-    const copiedObj = obj.constructor();
-    for (let key in obj) {
-        if (obj.hasOwnProperty(key)) {
-            copiedObj[key] = copyObject(obj[key]);
-        }
-    }
-    return copiedObj;
-}
-function jsColorUpdate(jscolor) {
-    nowColorPicker = jscolor;
-    init.Color[jscolor.valueElement.id] = jscolor.valueElement.value
-    toggleRaidMode(init.q.preview24)
-    ui()
-}
-function loadPreview(el_img) {
-    var path = el_img.value
-    var ext = path.substring(path.lastIndexOf('.') + 1).toLowerCase();
-    if (!/(jpg|png|gif|jpeg)$/i.test(ext) && ext != '' && ext != undefined && ext != null) {
-        callToast('overlayBg', 500, 3000)
-        return
-    } else
-        loadPreviewFile(el_img.files[0]);
-}
-function loadPreviewFile(file) {
-    if (file) {
-        var reader = new FileReader();
-        reader.onload = function (e) {
-            init.q.overlayBgImg = e.target.result
-            $('html').css({ background: 'url(' + e.target.result + ')' })
-            if (!init.q.overlayBg) {
-                init.q.overlayBg = 1
-                $('li#overlayBg').find('.switch').addClass('hover');
-                $('li#overlayBg').find('input').prop('checked', true);
-            }
-            callToast('ok', 500, 3000)
-        }
-        reader.readAsDataURL(file);
-    }
-}
-function liReload() {
-    jscolor.installByClassName("jscolor");
-    $('li').unbind("click").bind("click", function () {
-        var id = $(this).attr('id')
-        if ($(event.target)[0].tagName == 'A') { } else if ($(this).find('input').prop('type') == 'checkbox') {
-            if (!$(this).find('.switch').hasClass('hover')) {
-                $(this).find('.switch').addClass('hover');
-                $(this).find('input').prop('checked', true);
-                if (id.indexOf('DPS-') > -1 || id.indexOf('HPS-') > -1) {
-                    init.ColData[id.split('-')[1]][id.split('-')[0]] = 1
-                    init.Order[id.split('-')[0]].push(id.split('-')[1])
-                } else
-                    init.q[id] = 1
-            } else {
-                $(this).find('.switch').removeClass('hover');
-                $(this).find('input').prop('checked', false);
 
-                if (id.indexOf('DPS-') > -1 || id.indexOf('HPS-') > -1) {
-                    init.ColData[id.split('-')[1]][id.split('-')[0]] = 0
-                    init.Order[id.split('-')[0]].splice(init.Order[id.split('-')[0]].indexOf(id.split('-')[1]), 1);
-                } else
-                    init.q[id] = 0
-            }
-            if ((id == 'pets' || id == 'hideName' || id == 'view24') && view != 'settings') {
-                if (lastCombat != null)
-                    update(lastDPS, lastHPS)
-            }
-            else if (id.indexOf('DPS_') > -1 || id.indexOf('HPS_') > -1) {
-                duCheckMsg(id.slice(0, -2), 'format', id.slice(0, -2))
-            } else if (id == 'preview') {
-                togglePreview()
-            } else {
-                if (id == 'ani') {
-                    barSize.length = 0;
-                    barSize = new Array();
-                    view = 'ani'
-                }
-                toggleRaidMode(init.q.preview24)
-            }
-            return
-        }
-        else if ($(this).find('input').prop('type') == 'radio') {
-            $(this).parent().find('li .switch').removeClass('hover')
-            $(this).find('.switch').addClass('hover');
-            var preIconSet = init.q.iconSet
-            if ($(this).find(':radio').attr('name').indexOf("align") > -1) {
-                var name = $(this).find(':radio').attr('name').split("_");
-                init.ColData[name[1]][name[0]] = $(this).find(':radio').val();
-            } else
-                init.q[$(this).find(':radio').attr('name')] = $(this).find(':radio').val()
-            if ($(this).find(':radio').attr('name') == 'view24_Number') {
-                $('li#' + $(this).find(':radio').attr('name') + ' .gVal').text(l.raid.tab_general.inner.view24_Number.msg[lang].replace('★', $(this).text()))
-                if (init.q.view24_Number == 1)
-                    toggleRaidMode(1)
-                else
-                    toggleRaidMode(0)
-            } else
-                $('li#' + $(this).find(':radio').attr('name') + ' .gVal').text($(this).text())
-            if ($(this).find(':radio').attr('name') == 'Lang') {
-                lang = init.q.Lang
-                createDOM('page', l.Settings)
-                $('nav[name=settings]').find('table td').text(l.NAV.settings.tt[lang])
-                $('#preview24 td:first-child').text(l.raid.tab_general.inner.view24_Number.tt[lang])
-            } else if ($(this).find(':radio').attr('name') == 'palette')
-                button('tab_graph', 'color')
-            if ($(this).find(':radio').attr('name') != 'iconSet')
-                toggleRaidMode(init.q.preview24)
-            else {
-                $('.Class img, .rIcon img').each(function () {
-                    var src = $(this).attr('src')
-                    var newSrc = src.replace(preIconSet, init.q.iconSet)
-                    $(this).attr('src', newSrc)
-                })
-            }
-            return
-        }
-        else {
-            if ($(this).hasClass('radio')) {
-                $('.dropdown').fadeIn(0);
-                $('#blackBg').fadeIn(150);
-                if (id.indexOf('alignHeader') > -1 || id.indexOf('alignBody') > -1) {
-                    createCellPageDropDown(id.split('_')[1], id.split('_')[0])
-                } else {
-                    if (id == 'palette')
-                        var obj = l.Graph[init.q.palette][id]
-                    else if ($(this).attr('p').indexOf('_') > -1) {
-                        var parent = $(this).attr('p').split('_')[0]
-                        var tabName = $(this).attr('p').split('_')[1]
-
-                        var obj = l[parent]['tab_' + tabName].inner[id]
-                    } else
-                        var obj = l[$(this).attr('p')][id]
-                    createDOM('dr_radio', obj, id)
-                }
-            } else
-                button($(this).attr('id'))
-            return
-        }
-    });
-    $('#preview24').unbind('click').bind('click', function () {
-        if (!$(this).find('.switch').hasClass('hover')) {
-            $(this).find('.switch').addClass('hover')
-            $(this).find('td:first-child').css('color', '#' + init.Color.accent)
-            init.q.preview24 = 1
-            view = 'preview24'
-        } else {
-            $(this).find('.switch').removeClass('hover')
-            $(this).find('td:first-child').css('color', 'rgba(189,189,189,.5)')
-            init.q.preview24 = 0
-        }
-        update(previewDPS, previewHPS)
-        view = 'settings'
-        resizeWindow(view)
-        return
-    });
-    $('[name=swapBtn], .UBtn, .DBtn, .sendBtn, .removeBtn, .tab_box, button').on({
-        mouseover: function () {
-            $(this).css({ color: '#' + init.Color.accent })
-        },
-        mouseleave: function () {
-            $(this).css({ color: '' })
-        }
-    })
-    $('button').unbind("click").bind("click", function () {
-        $('input[type=file]').click()
-    })
-    $('input[name=uploadFile]').change(function () {
-        loadPreview(this)
-        return
-    });
-    $('.jscolor').unbind("click").bind('click', function () {
-        if (init.q.keyboard) {
-            //$(this).blur()
-            ctrlPreview(1)
-        } else
-            ctrlPreview(0)
-    });
-    $('.jscolor').unbind("focusout").bind('focusout', function () {
-        ctrlPreview(1)
-    });
-    $('.tab_box').unbind("click").bind("click", function () {
-        $('.tabArea').find('.tab_title').removeClass('on')
-        $('.tabArea').find('.tab_underBar').removeClass('on_bar')
-        $('.tabArea').find('.tab_title').css('color', '#bdbdbd')
-        $(this).find('.tab_title').addClass('on')
-        $(this).find('.tab_underBar').addClass('on_bar')
-        $('.scrollArea').scrollTop(0)
-        button($(this).attr('name'), $(this).attr('p'))
-        return
-    });
-    $('.removeBtn').unbind("click").bind("click", function () {
-        delete init.Alias[$(this).parents('li').attr('name')]
-        $(this).parents('li').remove()
-        return
-    });
-    $('.gTitle.sendBtn').unbind("click").bind("click", function () {
-        var key = $('#in_abbOld').val()
-        var val = $('#in_abbNew').val()
-        if (key != '' && val != '' && key != undefined && val != undefined) {
-            init.Alias[key] = val
-            $('ul.remove').append(createElement('li_remove_list', null, key, val))
-            $('#in_abbOld, #in_abbNew').val('')
-            liReload()
-            callToast('ok', 500, 3000)
-        } else
-            callToast('noInput', 500, 3000)
-        ui()
-        return
-    });
-    $("#in_share").unbind("click").bind("click", function () {
-        $(this).select()
-    });
-    $('.ft.sendBtn').unbind("click").bind("click", function () {
-        var input = $(this).parent().find('.inputEff')
-        var id = $(this).parent().find('.inputEff').attr('id').split('_')[1]
-        var category = $(this).parent().find('.inputEff').attr('id').split('_')[0]
-        if (id == 'apply') {
-            applyKeys(input.val())
-        } else {
-            if (input.val() != '') {
-                if (category.indexOf('headerText') > -1) {
-                    init.ColData[id].tt = input.val();
-                    update(previewDPS, previewHPS)
-                } else
-                    init.q[id] = input.val();
-                $('[name=' + id + ']').find('.gVal').text(input.val())
-                ui()
-                callToast('submit', 500, 3000)
-            } else
-                callToast('noInput', 500, 3000)
-        }
-        input.blur()
-        input.val('')
-        ui()
-        return
-    });
-    $(".inputEff:not(.jscolor)").unbind("keydown").bind("keydown", function (e) {
-        if (e.keyCode == 13) {
-            var id = $(this).attr('id').split('_')[1]
-            var category = $(this).attr('id').split('_')[0]
-            var input = $(this).val()
-            if (id == 'abbOld' || id == 'abbNew') {
-                var key = $('#in_abbOld').val()
-                var val = $('#in_abbNew').val()
-                if (key != '' && val == '') {
-                    $(this).blur()
-                    $('#in_abbNew').focus()
-                } else if (key == '' && val != '') {
-                    $(this).blur()
-                    $('#in_abbOld').focus()
-                } else if (key != '' && val != '') {
-                    init.Alias[key] = val
-                    $('ul.remove').append(createElement('li_remove_list', null, key, val))
-                    $('#in_abbOld,#in_abbNew').val('')
-                    liReload()
-                    callToast('ok', 500, 3000)
-                } else
-                    callToast('noInput', 500, 3000)
-            } else if (id.indexOf('f') > -1 || category.indexOf('headerText') > -1) {
-                if (input != '') {
-                    if (category.indexOf('headerText') > -1) {
-                        init.ColData[id].tt = input;
-                        update(previewDPS, previewHPS)
-                    } else
-                        init.q[id] = input;
-                    $('[name=' + id + ']').find('.gVal').text(input)
-                    $(this).blur()
-                    $(this).val('')
-                    callToast('submit', 500, 3000)
-                } else
-                    callToast('noInput', 500, 3000)
-            } else if (id == 'apply') {
-                applyKeys(input)
-                $(this).blur()
-                $(this).val('')
-            }
-        }
-        ui()
-        return
-    });
-    $('input[type=range]').unbind("input").bind("input", function (e) {
-        var id = $(this).parents('li').attr('id')
-        if (id.indexOf('sizeWidth') > -1)
-            init.ColData[id.replace('sizeWidth', '')].width = parseInt($(this).val())
-        else if (id.indexOf('sizePadding') > -1)
-            init.ColData[id.replace('sizePadding', '')].padding = parseInt($(this).val())
-        else
-            init.Range[id] = parseInt($(this).val())
-        var unit = '%'
-        if (id.indexOf('size') > -1) {
-            if (id == 'sizeDPSTable' || id == 'sizeHPSTable' || id == 'size24TableSlice')
-                unit = ''
-            else
-                unit = 'px'
-        } else if (id == 'autoHideTime')
-            unit = 'min'
-        $(this).parents('li').find('.gVal').html($(this).val() + unit)
-        resizeWindow(view)
-        ui()
-        e.preventDefault()
-        return
-    });
-    $(".UBtn").unbind("click").bind("click", function () {
-        var srcDiv = $(this).parents(".listBox");
-        var tgtDiv = srcDiv.prev();
-        if (tgtDiv[0]) tgtDiv.before(srcDiv);
-        init.Order[$(this).parents(".listBox").attr('flag')] = getOrder(".listBox", $(".scrollArea")[0]);
-        $('.scrollArea').animate({ scrollTop: sVal.now - 62 }, 150);
-        update(previewDPS, previewHPS)
-        return
-    });
-    $(".DBtn").unbind("click").bind("click", function () {
-        var srcDiv = $(this).parents(".listBox");
-        var tgtDiv = srcDiv.next();
-        if (tgtDiv[0]) tgtDiv.after(srcDiv);
-        init.Order[$(this).parents(".listBox").attr('flag')] = getOrder(".listBox", $(".scrollArea")[0]);
-        $('.scrollArea').animate({ scrollTop: sVal.now + 62 }, 150);
-        update(previewDPS, previewHPS)
-        return
-    });
+function closeDropdown() {
+    fadeOut(dom.dropdown);
+    fadeOut(dom.blackBg);
+    dom.menu.style.height = '';
+    saveSettings();
 }
-function button(id, direction) {
+
+/** 메뉴 항목을 넣은 뒤: 항목이 많으면 높이를 고정하고 아래로 더 있다는 그림자를 보인다 */
+function resizeDropdown() {
+    if (dom.menu.childElementCount > MENU_VISIBLE_ITEMS) {
+        dom.menu.scrollTop = 0;
+        dom.menu.style.height = MENU_HEIGHT;
+        fadeIn('#gradD');
+    } else fadeOut('#gradU, #gradD');
+}
+
+/** 메뉴를 스크롤하면 위 · 아래에 더 있는지 그림자로 */
+function onMenuScroll() {
+    const menu = dom.menu;
+    if (menu.childElementCount <= MENU_VISIBLE_ITEMS) return;
+    const atTop = menu.scrollTop == 0;
+    const atBottom = menu.scrollHeight <= Math.ceil(menu.getBoundingClientRect().height) + Math.ceil(menu.scrollTop);
+    fadeToggle('#gradU', !atTop);
+    fadeToggle('#gradD', atTop || !atBottom);
+}
+
+// ── 명령 (버튼 · 메뉴 항목) ───────────────────────────────────
+
+const settingsTitle = (text) => setText('nav[name=settings] table td', text);
+const isCombatActive = () => lastCombat != null && String(lastCombat.isActive) == 'true';
+const isCombatEnded = () => lastCombat != null && String(lastCombat.isActive) == 'false';
+
+/** 버튼 · 메뉴 항목 id로 하는 일. direction: 어디서 왔는지(Back) 또는 탭이 속한 화면 */
+function runCommand(id, direction) {
     switch (id) {
-        case 'init':
-            var tmpLang = init.q.Lang
-            if (confirm(l.msg.initConfirm.m[lang]) == !0) {
-                callToast('init', 0, 3000)
-                setTimeout(function () {
-                    localStorage.clear()
-                    Mopi2.q.Lang = tmpLang
-                    localStorage.setItem("Mopi2_HAERU", JSON.stringify(Mopi2))
-                    init = JSON.parse(localStorage.getItem("Mopi2_HAERU"))
-                    lang = init.q.Lang
-                    button('settings')
-                    $('.scrollArea').scrollTop(0)
-                }, 100)
-            }
-            break
-        case 'refresh':
-            location.reload(true);
-            break
-        case 'backup':
-            init.q.backupDate = new Date()
-            localStorage.setItem(id, JSON.stringify(init))
-            localStorage.setItem("Mopi2_HAERU", JSON.stringify(init))
-            $('#' + id + ' .gVal').html(init.q.backupDate)
-            callToast(id, 500, 3000)
-            break
-        case 'restore':
-            if (!localStorage.getItem("backup")) {
-                callToast('noData', 0, 3000)
-            } else {
-                callToast('restore', 500, 3000)
-                setTimeout(function () {
-                    init = JSON.parse(localStorage.getItem("backup"))
-                    addOption()
-                    lang = init.q.Lang
-                    button('settings')
-                    $('.scrollArea').scrollTop(0)
-                }, 100)
-            }
-            break
+        case 'init': resetSettings(); break;
+        case 'refresh': location.reload(); break;
+        case 'backup': backupSettings(); break;
+        case 'restore': restoreSettings(); break;
         case 'home':
-            button('Back', 'main')
-            $('.dropdown, #blackBg').fadeOut(0);
-            break
-        case 'fullscreen':
-            toggleFullScreen()
-            break
-        case 'Capture':
+            runCommand('Back', 'main');
+            fadeOut('.dropdown, #blackBg');
+            break;
+        case 'fullscreen': toggleFullScreen(); break;
+        case 'Capture': capture(); break;
         case 'RequestEnd':
-            $('[name=' + id + '] i').removeClass('flash animated').addClass('flash animated').one('animationend', function () {
-                $('[name=' + id + '] i').removeClass('flash animated');
-            });
-            if (id == 'Capture') {
-                setTimeout(function () {
-                    $('.btn_wrap div:not(:last-child)').fadeOut(0)
-                    $('#tooltip').hide()
-                }, 1000)
-                setTimeout(function () {
-                    $('#whiteBg').fadeIn(150)
-                }, 1000)
-                setTimeout(function () {
-                    $('#whiteBg').fadeOut(0)
-                }, 1150)
-                setTimeout(function () {
-                    webs.overlayAPI(id)
-                }, 1300)
-                callToast(id, 1500, 8000);
-            } else {
-                try {
-                    webs.overlayAPI(id);
-                    window.OverlayPluginApi.endEncounter();
-                }
-                catch (e) {
-                    console.log("[Please Ignore] Button processing : " + e.meassage);
-                }
-            }
-            break
-        case 'History':
-            view = 'history'
-            $('[name=main], [name=notice]').fadeOut(0)
-            $('[name=history]').fadeIn(0)
-            resizeWindow(view)
-            $('nav[name=history]').find('table td').text(l.NAV.history.tt[lang])
-            $('.ac').css('color', '#' + init.Color.accent)
-            break
+            flashButton(id);
+            HaeruCore.endEncounter();
+            break;
+        case 'History': openHistory(); break;
         case 'Back':
-            if (direction == 'main') {
-                view = 'main'
-                sVal.old = 0;
-                sVal.pre = 0
-                $('[name=history], [name=settings]').fadeOut(0)
-                if (lastCombat != null)
-                    $('[name=main]').fadeIn(0)
-                else
-                    $('nav[name=main],[name=notice]').fadeIn(0)
-
-                if (init.q.arrow)
-                    $('#wrap').css({ 'background-image': 'url(./images/handle.svg)' })
-
-                ctrlPreview(0)
-                localStorage.setItem('Mopi2_HAERU', JSON.stringify(init))
-                $('.previewArea, .tabArea, .scrollArea').html('')
-                if (lastCombat != null) {
-                    //오버레이가 계속 갱신되므로 해당부분 제거
-                    //update(lastDPS, lastHPS)
-                    hiddenTable()
-                } else {
-                    initOverlay()
-                }
-            }
-            break
+            if (direction == 'main') goHome();
+            break;
         case 'settings':
-        case 'Settings':
-            ctrlPreview(0)
-            sVal.pre = 0
-            view = 'settings'
-            $('#wrap').css({ 'background-image': '' })
-            $('nav[name=settings]').find('table td').text(l.NAV.settings.tt[lang])
-            $('nav[name=settings] [name=Back]').attr('onclick', "button('Back', 'main')")
-            $('[name=main], [name=notice]').fadeOut(0)
-            $('[name=settings]').fadeIn(0)
-            $('.dropdown, #blackBg').fadeOut(0);
-            createDOM('page', l.Settings)
-            $('.scrollArea').scrollTop(sVal.old)
-            resizeWindow(view)
-            break
+        case 'Settings': openSettingsHome(); break;
         case 'Design':
         case 'Overlay':
-        case 'Tool':
-            if (id == 'Data')
-                ctrlPreview(1)
-            else
-                ctrlPreview(0)
-            if (direction != 'Back')
-                sVal.old = sVal.now
-            $('.scrollArea').scrollTop(0)
-            $('nav[name=settings]').find('table td').text(l.Settings[id].tt[lang])
-            $('nav[name=settings] [name=Back]').attr('onclick', "button('" + l.back[id] + "')")
-            createDOM('page', l[id])
-            $('.scrollArea').scrollTop(sVal.pre)
-            if (id == 'Tool')
-                $('#backup .gVal').html(init.q.backupDate)
-            resizeWindow(view)
-            break
+        case 'Tool': openSettingsSection(id, direction); break;
         case 'font':
-        case 'custom':
-            if (id == 'font')
-                ctrlPreview(1)
-            else
-                ctrlPreview(0)
-            sVal.pre = sVal.now
-            $('.scrollArea').scrollTop(0)
-            $('nav[name=settings]').find('table td').text(l[l.back[id]][id].tt[lang])
-            $('nav[name=settings] [name=Back]').attr('onclick', "button('" + l.back[id] + "', 'Back')")
-            createDOM('page', l[id], id)
-            if (id == 'custom') {
-                $('#in_share').val(JSON.stringify(createKeys()))
-            }
-            resizeWindow(view)
-            break;
+        case 'custom': openTextPage(id); break;
         case 'Data':
         case 'color':
         case 'opacity':
@@ -893,35 +300,10 @@ function button(id, direction) {
         case 'advanced':
         case 'cells':
         case 'shape':
-        case 'raid':
-            ctrlPreview(1)
-            if (id == 'raid')
-                toggleRaidMode(1)
-            sVal.pre = sVal.now
-            $('.scrollArea').scrollTop(0)
-            $('nav[name=settings]').find('table td').text(l[l.back[id]][id].tt[lang])
-            $('nav[name=settings] [name=Back]').attr('onclick', "button('" + l.back[id] + "', 'Back')")
-            button(createDOM('tab', l[id]), id)
-            resizeWindow(view)
-            break
+        case 'raid': openTabbedPage(id); break;
         case 'format':
         case 'order':
-        case 'abbset':
-            sVal.pre = sVal.now
-            $('.scrollArea').scrollTop(0)
-            $('nav[name=settings] [name=Back]').attr('onclick', "button('" + l.back[id] + "', 'Back')")
-            if (id == 'abbset') {
-                ctrlPreview(0)
-                $('nav[name=settings]').find('table td').text(l[l.back[id]]['tab_mhh']['inner'][id].tt[lang])
-                createDOM('page', l[id], id)
-                createDOM('list_remove', init.Alias)
-            } else {
-                ctrlPreview(1)
-                $('nav[name=settings]').find('table td').text(l[l.back[id]]['tab_general']['inner'][id].tt[lang])
-                button(createDOM('tab', l[id]), id)
-            }
-            resizeWindow(view)
-            break
+        case 'abbset': openDataPage(id); break;
         case 'tab_DPS':
         case 'tab_HPS':
         case 'tab_nav':
@@ -933,629 +315,230 @@ function button(id, direction) {
         case 'tab_size':
         case 'tab_number':
         case 'tab_name':
-        case 'tab_mhh':
-            if (id == "tab_graph" && direction == "color")
-                createDOM('page', l.Graph[init.q.palette], id)
-            else if ((id == "tab_DPS" || id == "tab_HPS") && direction == "order")
-                createDOM('list_order', null, id.split('_')[1])
-            else {
-                createDOM('page', l[direction][id].inner, id)
-                if ((id == "tab_DPS" || id == "tab_HPS") && direction == "format")
-                    duCheckMsg(id.split('_')[1], direction, id.split('_')[1])
-            }
-            break
+        case 'tab_mhh': showTab(id, direction); break;
         case 'tab_width':
         case 'tab_align':
         case 'tab_padding':
-        case 'tab_title':
-            createCellPageDOM(id);
-            break
+        case 'tab_title': createCellPageDOM(id); break;
         case 'DPSfilter':
         case 'HPSfilter':
-            $('.dropdown').fadeIn(0);
-            $('#blackBg').fadeIn(150);
-            createDOM('dr_checkbox', l.format['tab_' + id.split('f')[0]].inner[id].dr)
-            break
+            openDropdown();
+            createDOM('dr_checkbox', l.format['tab_' + id.split('f')[0]].inner[id].dr);
+            break;
     }
 }
-function createCellPageDOM(tab) {
-    $('.scrollArea').html('')
-    var ul = ''
-    var flag = false;
-    ul = $('<ul class="group shadow">')
-    for (var i in init.ColData) {
-        var obj = init.ColData[i];
-        if (obj.DPS == 1 || obj.HPS == 1) {
-            if (tab == "tab_width" && i != 'name') {
-                ul.append('<li id="sizeWidth' + i + '" class="li_box"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + obj.tt + '<font class="ex">　❙ ' + d[i].tt + '</font></td><td rowspan="2" style="padding:0 1.4rem"><input class="shadow" type="range" min="0" max="200" value="' + obj.width + '"></td></tr><tr><td class="gVal ac">' + obj.width + 'px</td></tr></table></li>');
-            } else if (tab == "tab_padding") {
-                ul.append('<li id="sizePadding' + i + '" class="li_box"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + obj.tt + '<font class="ex">　❙ ' + d[i].tt + '</font></td><td rowspan="2" style="padding:0 1.4rem"><input class="shadow" type="range" min="0" max="10" value="' + obj.padding + '"></td></tr><tr><td class="gVal ac">' + obj.padding + 'px</td></tr></table></li>');
-            } else if (tab == "tab_align") {
-                if (flag == true) {
-                    $('.scrollArea').append(ul)
-                    ul = $('<ul class="group shadow">')
-                }
-                ul.append('<li id="alignHeader_' + i + '" class="radio" p="' + obj.p + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + obj.tt + '<font class="ex">　❙ ' + d[i].tt + ' ❯ ' + d.header[lang] + '</font></td></tr><tr><td class="gVal ac ">' + d.direction[obj.alignHeader][lang] + '</td></tr></table></li>');
-                ul.append('<li id="alignBody_' + i + '" class="radio" p="' + obj.p + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + obj.tt + '<font class="ex">　❙ ' + d[i].tt + ' ❯ ' + d.body[lang] + '</font></td></tr><tr><td class="gVal ac ">' + d.direction[obj.alignBody][lang] + '</td></tr></table></li>');
-            } else if (tab == "tab_title") {
-                if (flag == false) {
-                    ul.append('<li class="li_box"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">priority_high</i></td><td class="gTitle">' + d.caution_tt[lang] + '</td></tr><tr><td class="gVal ex" style="padding-right:1.4rem; text-align:justify">' + d.caution_m1[lang] + '</td></tr></table></li>');
-                }
-                $('.scrollArea').append(ul)
-                ul = $('<ul class="group shadow">')
-                ul.append('<li class="li_box" name="' + i + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + d[i].tt + '</td></tr><tr><td class="gVal ac">' + obj.tt + '</td></tr></table></li>')
-                ul.append('<li class="li_text" style="border:0"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">text_fields</i></td><td style="width:100%;"><div class="inputBox"><input class="inputEff" type="text" placeholder="' + d.headerText[lang] + '" id="headerText_' + i + '"><span class="focus-border"></span></div></td><td rowspan="2" class="gIcon ft sendBtn"><i class="material-icons">send</i></td></tr></table></li>')
-            }
-            flag = true;
-        }
-    }
-    $('.scrollArea').append(ul)
-    liReload()
-    ui()
-}
-function createCellPageDropDown(id, category) {
-    var html = ''
-    for (var i in d.direction) {
-        if (init.ColData[id][category] == i)
-            on = 'hover'
-        else
-            on = ''
-        html += '<li>' + d.direction[i][lang] + '<input type="radio" name="' + category + '_' + id + '" value="' + i + '"/><div class="switch ' + on + '"><div class="toggle"></div></div></li>'
-    }
-    $('.dropdown ul').html(html)
-    resizeDropdown()
-    liReload()
-    ui()
-}
-function createDOM(type, obj, id) {
-    var html = ''
-    switch (type) {
-        case 'preview':
-            if (init.q.preview == 1) {
-                $('.previewArea').html('<div><nav name="main"><table name="ACT_2line"><tr><td rowspan="2" name="time">00:00</td><td name="target"></td></tr><tr><td name="rps"></td></tr></table><table name="ACT_1line" style="display:none;"><tr><td name="time">00:00</td><td name="target"></td><td name="rps"></td></tr></table><div class="right btn_wrap" style="top:0"><div name="Capture" class="btn flex" style="display: none"><i class="material-icons">camera</i></div><div name="History" class="btn flex" style="display: none" ><i class="material-icons">history</i></div><div name="RequestEnd" class="btn flex" style="display: none" ><i class="material-icons">timer_off</i></div><div name="More" class="btn flex"><input type="checkbox" /><i class="material-icons">more_vert</i></div></div></nav><div name="main_P"></div> <table id="preview24"><tr><td style="color:rgba(189,189,189,.5); font-size:1.2rem">' + l.raid.tab_general.inner.view24_Number.tt[lang] + '</td><td><div class="switch"><div class="toggle"></div></div><input type="checkbox"/></td></tr></table></div>')
-                update(previewDPS, previewHPS)
-            }
-            break
-        case 'dr_nav':
-            for (var i in l.NAV[id].dr) {
-                var a = l.NAV[id].dr[i]
-                html += createElement(a.e, a, i)
-            }
-            $('.dropdown ul').html(html)
-            resizeDropdown()
-            break
-        case 'dr_radio':
-            $('.dropdown ul').html(createElement('dr_radio', obj, id))
-            resizeDropdown()
-            break
-        case 'dr_checkbox':
-            for (var i in obj)
-                html += createElement(type, obj[i], i)
-            $('.dropdown ul').html(html)
-            resizeDropdown()
-            break
-        case 'page':
-            if (id != undefined && id.indexOf('tab_') > -1)
-                $('.scrollArea').html('')
-            else
-                $('.tabArea, .scrollArea').html('')
-            var ul = ''
-            for (var i in obj) {
-                if (obj[i].ul == 1) {
-                    $('.scrollArea').append(ul)
-                    ul = $('<ul class="group shadow">')
-                }
-                if (id == "tab_DPS" || id == "tab_HPS")
-                    ul.append(createElement(obj[i].e, obj[i], i, id.split('_')[1]))
-                else
-                    ul.append(createElement(obj[i].e, obj[i], i))
-            }
-            $('.scrollArea').append(ul)
-            break
-        case 'tab':
-            $('.tabArea, .scrollArea').html('')
-            for (var i in obj)
-                $('.tabArea').append(createElement(obj[i].e, obj[i], i))
 
-            $('.tabArea :first-child').find('.tab_title').addClass('on')
-            $('.tabArea :first-child').find('.tab_underBar').addClass('on_bar')
-            return $('.tabArea :first-child').attr('name')
-        case 'list_remove':
-            var ul = $('<ul class="remove group shadow">')
-            ul.append('<li class="li_box"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + l.abbset.in_abbOld.m[lang].split('(')[0] + '</td></tr><tr><td class="gVal ac">' + l.abbset.in_abbNew.m[lang] + '</td></tr></table></li>')
-            for (var i in obj)
-                ul.append(createElement('li_remove_list', null, i, obj[i]))
-            $('.scrollArea').append(ul)
-            break
-        case 'list_order':
-            $('.scrollArea').html('')
-            var ul = $('<ul class="group shadow">')
-            for (var i in init.Order[id]) {
-                var a = init.Order[id][i]
-                if (init.ColData[a][id] == 1)
-                    ul.append(createElement('li_2btn', init.ColData[a], a, id))
-            }
-            $('.scrollArea').append(ul)
-            break
-    }
-    liReload()
-    ui()
-}
-function createElement(type, obj, id, flag) {
-    var on = '',
-        html = ''
-    switch (type) {
-        case 'dr_checkbox':
-            if (init.q[id] != undefined && init.q[id] == true) on = 'hover'
-            else on = ''
-            return '<li id=' + id + '>' + obj.tt[lang] + '<input type="checkbox"/><div class="switch ' + on + '"><div class="toggle"></div></div></li>'
-        case 'dr_radio':
-            for (var i in obj.m) {
-                if (i == init.q[id]) on = 'hover'
-                else on = ''
-                html += '<li>' + obj.m[i][lang] + '<input type="radio" name="' + id + '" value="' + i + '"/><div class="switch ' + on + '"><div class="toggle"></div></div></li>'
-            }
-            return html
-        case 'dr_link':
-            return '<li id=' + id + '>' + obj.tt[lang] + '</li>'
-        case 'tab_btn':
-            return '<div name="' + id + '" p="' + obj.p + '" class="tab_box" style="width:' + obj.w + '%"><div class="tab_title">' + obj.tt[lang] + '</div><div class="tab_underBar"></div></div>'
-        case 'li_2line':
-            return '<li id="' + id + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td></tr><tr><td class="gVal ac">' + obj.m[lang] + '</td></tr></table></li>'
-        case 'li_2line_empty':
-            return '<li id="' + id + '" p="' + obj.p + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td></tr><tr><td class="gVal ac"></td></tr></table></li>'
-        case 'li_link':
-            return '<li id="' + id + '"><table><tr><td class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td><td class="gIcon"><i class="material-icons">arrow_forward</i></td></tr></table></li>'
-        case 'li_radio':
-            return '<li id="' + id + '" class="radio" p="' + obj.p + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td></tr><tr><td class="gVal ac">' + obj.m[init.q[id]][lang] + '</td></tr></table></li>'
-        case 'li_radio_change':
-            return '<li id="' + id + '" class="radio" p="' + obj.p + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td></tr><tr><td class="gVal ac">' + obj.msg[lang].replace('★', obj.m[init.q[id]][lang]) + '</td></tr></table></li>'
-        case 'li_checkbox':
-            if (init.q[id] != undefined && init.q[id] == true) on = 'hover'
-            else on = ''
-            return '<li id=' + id + '><table><tr><td class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td><td style="padding:0 1.4rem"><div class="switch ' + on + '"><div class="toggle"></div></div></td></tr></table><input type="checkbox"/></li>'
-        case 'li_2line_checkbox':
-            if (init.ColData[id][flag] != undefined && init.ColData[id][flag] == true) on = 'hover'
-            else on = ''
-            return '<li id="' + flag + '-' + id + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + obj.tt + '</td><td rowspan="2"  style="padding:0 1.4rem"><div class="switch ' + on + '"><div class="toggle"></div></div><input type="checkbox"/></td></tr><tr><td class="gVal ex">' + obj.m[lang] + '</td></tr></table></li>'
-        case 'li_2line_checkbox_normal':
-            if (init.q[id] != undefined && init.q[id] == true) on = 'hover'
-            else on = ''
-            return '<li id="' + id + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td><td rowspan="2"  style="padding:0 1.4rem"><div class="switch ' + on + '"><div class="toggle"></div></div></td></tr><tr><td class="gVal ac">' + obj.m[lang] + '</td></tr></table><input type="checkbox"/></li>'
-        case 'li_2btn':
-            return '<li style="cursor:default" id="' + id + '" flag="' + flag + '"class="listBox"><table><tr><td class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + obj.tt + '</td><td class="UBtn"><i class="material-icons">arrow_upward</i></td><td style="padding:0 1.4rem"></td><td class="DBtn"><i class="material-icons">arrow_downward</i></td></tr></table></li>'
-        case 'li_box':
-            return '<li class="li_box"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td></tr><tr><td class="gVal ex" style="padding-right:1.4rem; text-align:justify">' + obj.m[lang] + '</td></tr></table></li>'
-        case 'li_text':
-            return '<li class="li_text" style="border:0"><table><tr><td class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td style="width:100%; padding-right:1.4rem"><div class="inputBox"><input class="inputEff" type="text" placeholder="' + obj.m[lang] + '" id="' + id + '"><span class="focus-border"></span></div></td></tr></table></li>'
-        case 'li_full_btn':
-            return '<li class="gTitle sendBtn" style="text-align:center; border-top:solid .1rem rgba(255,255,255,.07)">' + obj.tt[lang] + '</li>'
-        case 'li_remove_list':
-            return '<li class="li_box" name="' + id + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + id + '</td><td rowspan="2" class="gIcon removeBtn"><i class="material-icons">remove_circle_outline</i></td></tr><tr><td class="gVal ac">' + flag + '</td></tr></table></li>'
-        case 'li_pn':
-            if (id == 'share' || id == 'apply') var _ = obj.m[lang]
-            else var _ = init.q[id]
-            return '<li class="li_box" name="' + id + '"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">arrow_right</i></td><td class="gTitle">' + obj.tt[lang] + '</td></tr><tr><td class="gVal ac">' + _ + '</td></tr></table></li>'
-        case 'li_text_inbtn':
-            return '<li class="li_text" style="border:0"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td style="width:100%;"><div class="inputBox"><input class="inputEff" type="text" placeholder="' + obj.m[lang] + '" id="' + id + '"><span class="focus-border"></span></div></td><td rowspan="2" class="gIcon ft sendBtn"><i class="material-icons">send</i></td></tr></table></li>'
-        case 'li_color':
-            var input = $('<input id = "' + id + '" value="' + init.Color[id] + '" style="text-align:center;" maxlength="6">')
-            input.addClass("shadow inputEff jscolor {onFineChange:'jsColorUpdate(this)', width:240, height:160, position:'bottom', borderColor:'#212121', insetColor:'#161616', backgroundColor:'#212121'}")
-            var li = '<li id="' + id + '" class="li_box"><table><tr><td class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td><td style="padding:0 1.4rem">' + input.clone().wrapAll("<div/>").parent().html() + '</td></tr></table></li>'
-            return li
-        case 'li_slider':
-            var unit = '%'
-            if (id.indexOf('size') > -1) {
-                if (id == 'sizeDPSTable' || id == 'sizeHPSTable' || id == 'size24TableSlice')
-                    unit = ''
-                else
-                    unit = 'px'
-            } else if (id == 'autoHideTime')
-                unit = 'min'
-            return '<li id="' + id + '" class="li_box"><table><tr><td rowspan="2" class="gIcon"><i class="material-icons">' + obj.i + '</i></td><td class="gTitle">' + obj.tt[lang] + '</td><td rowspan="2" style="padding:0 1.4rem"><input class="shadow" type="range" min="' + obj.min + '" max="' + obj.max + '" value="' + init.Range[id] + '"></td></tr><tr><td class="gVal ac">' + init.Range[id] + unit + '</td></tr></table></li>'
-        case 'li_file':
-            return '<li style="padding:0; text-align:center; border:0"><input type="file" name="uploadFile" accept="image/*" /><button>' + obj.tt[lang] + '</button></li>'
+/** 누른 버튼 아이콘을 깜빡인다 */
+function flashButton(name) {
+    for (const icon of qsa(`[name=${name}] i`)) {
+        icon.classList.remove('flash', 'animated');
+        icon.classList.add('flash', 'animated');
+        icon.addEventListener('animationend', () => icon.classList.remove('flash', 'animated'), { once: true });
     }
 }
-function ui() {
-    if (window.innerWidth % 5 != 0 && init.q.view24 && lastCombat != null && lastCombat.partys >= init.q.view24_Number) {
-        var w = window.innerWidth % 5
-        for (var i = 0; i < w; i++)
-            $('.rRow .rCell:nth-child(' + parseInt(i + 1) + ')').css('width', '-webkit-calc(20% + 1px)')
-    }
-    var img = ''
-    if (init.q.overlayBg)
-        img = init.q.overlayBgImg
-    $('html').css({
-        'font-size': init.q.resolution,
-        'background-image': 'url(' + img + ')',
-        'background-size': init.q.overlayBgSize,
-        'background-repeat': init.q.overlayBgRepeat
-    })
-    $('.ac, .tab_title.on, nav[name=settings] i, input[type="range"]').css('color', '#' + init.Color.accent)
-    $('.on_bar, .focus-border, .toggle').css('background', '#' + init.Color.accent)
-    $('.switch').css('border-color', '#' + init.Color.accent)
-    if (init.q.preview24)
-        $('#preview24 td:first-child').css('color', '#' + init.Color.accent)
-    var bg = ''
-    if (init.q.pattern == "cross")
-        bg = '-webkit-linear-gradient(' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ',transparent .1rem),-webkit-linear-gradient(0,' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ',' + oHexColor(init.Color.navBg, parseFloat(init.Range.navBg / 100)) + ' .1rem)'
-    else if (init.q.pattern == "hStripe")
-        bg = '-webkit-linear-gradient(' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ',transparent .1rem),-webkit-linear-gradient(0,' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ',' + oHexColor(init.Color.navBg, parseFloat(init.Range.navBg / 100)) + ' 0)'
-    else if (init.q.pattern == "vStripe")
-        bg = '-webkit-linear-gradient(' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ',transparent 0),-webkit-linear-gradient(0,' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ',' + oHexColor(init.Color.navBg, parseFloat(init.Range.navBg / 100)) + ' .1rem)'
-    else if (init.q.pattern == "leftDig")
-        bg = 'repeating-linear-gradient(45deg, ' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ' 0, ' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ' 5%, ' + oHexColor(init.Color.navBg, parseFloat(init.Range.navBg / 100)) + ' 0, ' + oHexColor(init.Color.navBg, parseFloat(init.Range.navBg / 100)) + ' 50%) 0'
-    else if (init.q.pattern == "rightDig")
-        bg = 'repeating-linear-gradient(135deg, ' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ' 0, ' + oHexColor(init.Color.pattern, parseFloat(init.Range.pattern / 100)) + ' 5%, ' + oHexColor(init.Color.navBg, parseFloat(init.Range.navBg / 100)) + ' 0, ' + oHexColor(init.Color.navBg, parseFloat(init.Range.navBg / 100)) + ' 50%) 0'
-    else
-        bg = oHexColor(init.Color.navBg, parseFloat(init.Range.navBg / 100))
-    $('nav[name=main], nav[name=history]').css({
-        background: bg,
-        color: oHexColor(init.Color.accent, parseFloat(init.Range.accent / 100)),
-        height: parseFloat(init.Range.sizeNav / 10) + 'rem',
-        'background-size': parseFloat(init.Range.sizePattern / 10) + 'rem ' + parseFloat(init.Range.sizePattern / 10) + 'rem',
-        'background-repeat': 'repeat'
-    })
-    if (init.Range.navBg != 100)
-        $('.btn_wrap').css('background', 'transparent')
-    if (init.Range.edge != 0) {
-        $('nav[name=main], nav[name=history]').css({
-            border: parseFloat(init.Range.sizeEdge / 10) + 'rem ' + init.q.edgeType + ' ' + oHexColor(init.Color.edge, parseFloat(init.Range.edge / 100))
-        })
-        $('nav[name=main] .btn_wrap, nav[name=history] .btn_wrap').css({
-            right: parseFloat(init.Range.sizeEdge / 10) + 'rem',
-            top: parseFloat(init.Range.sizeEdge / 10) + 'rem'
-        })
-        $('.previewArea nav[name=main] .btn_wrap').css({
-            right: 0,
-            top: 0
-        })
-    }
-    $('nav[name=main] div[name=More]').css({
-        'border-top-right-radius': parseFloat((init.q.rd_navTR * init.Range.sizeRadius) / 10) + 'rem ',
-        'border-bottom-right-radius': parseFloat((init.q.rd_navBR * init.Range.sizeRadius) / 10) + 'rem '
-    })
-    $('nav[name=main], nav[name=history]').css({
-        'border-top-left-radius': parseFloat((init.q.rd_navTL * init.Range.sizeRadius) / 10) + 'rem ',
-        'border-top-right-radius': parseFloat((init.q.rd_navTR * init.Range.sizeRadius) / 10) + 'rem ',
-        'border-bottom-left-radius': parseFloat((init.q.rd_navBL * init.Range.sizeRadius) / 10) + 'rem ',
-        'border-bottom-right-radius': parseFloat((init.q.rd_navBR * init.Range.sizeRadius) / 10) + 'rem '
-    })
-    if (init.q.applyScope == 1) {
-        $('.tableHeader td:first-child').css({
-            'border-top-left-radius': parseFloat((init.q.rd_tableTL * init.Range.sizeRadiusTable) / 10) + 'rem ',
-            'border-bottom-left-radius': parseFloat((init.q.rd_tableBL * init.Range.sizeRadiusTable) / 10) + 'rem '
-        })
-        $('.tableHeader td:last-child').css({
-            'border-top-right-radius': parseFloat((init.q.rd_tableTR * init.Range.sizeRadiusTable) / 10) + 'rem ',
-            'border-bottom-right-radius': parseFloat((init.q.rd_tableBR * init.Range.sizeRadiusTable) / 10) + 'rem '
-        })
-    } else if (init.q.applyScope == 2) {
-        $('.barBg').css({
-            'border-top-left-radius': parseFloat((init.q.rd_tableTL * init.Range.sizeRadiusTable) / 10) + 'rem ',
-            'border-bottom-left-radius': parseFloat((init.q.rd_tableBL * init.Range.sizeRadiusTable) / 10) + 'rem '
-        })
-        $('.barBg').css({
-            'border-top-right-radius': parseFloat((init.q.rd_tableTR * init.Range.sizeRadiusTable) / 10) + 'rem ',
-            'border-bottom-right-radius': parseFloat((init.q.rd_tableBR * init.Range.sizeRadiusTable) / 10) + 'rem '
-        })
+
+/** 캡처: 1초 뒤 버튼을 숨기고 화면을 하얗게 번쩍인 뒤 찍는다 */
+function capture() {
+    flashButton('Capture');
+    setTimeout(() => {
+        fadeOut('.btn_wrap div:not(:last-child)');
+        dom.tooltip.style.display = 'none';
+        fadeIn('#whiteBg', FADE_MS);
+    }, 1000);
+    setTimeout(() => fadeOut('#whiteBg'), 1150);
+    setTimeout(() => HaeruCore.screenshot(), 1300);
+    callToast('Capture', 1500, 8000);
+}
+
+function openHistory() {
+    view = 'history';
+    fadeOut('[name=main], [name=notice]');
+    fadeIn('[name=history]');
+    resizeWindow(view);
+    setText('nav[name=history] table td', l.NAV.history.tt[lang]);
+}
+
+/** 설정 · 전투 기록에서 첫 화면으로 */
+function goHome() {
+    view = 'main';
+    scrollMemory.old = 0;
+    scrollMemory.pre = 0;
+    fadeOut('[name=history], [name=settings]');
+    fadeIn(lastCombat != null ? '[name=main]' : 'nav[name=main], [name=notice]');
+    if (settings.q.arrow) dom.wrap.style.backgroundImage = HANDLE_IMAGE;
+    ctrlPreview(0);
+    saveSettings();
+    setHtml('.previewArea, .tabArea, .scrollArea', '');
+    if (lastCombat != null) hiddenTable();
+    else initOverlay();
+}
+
+function openSettingsHome() {
+    ctrlPreview(0);
+    scrollMemory.pre = 0;
+    view = 'settings';
+    dom.wrap.style.backgroundImage = '';
+    settingsTitle(l.NAV.settings.tt[lang]);
+    backTarget = ['Back', 'main'];
+    fadeOut('[name=main], [name=notice]');
+    fadeIn('[name=settings]');
+    fadeOut('.dropdown, #blackBg');
+    createDOM('page', l.Settings);
+    dom.scrollArea.scrollTop = scrollMemory.old;
+    resizeWindow(view);
+}
+
+/** 설정 첫 화면의 항목 (디자인 · 오버레이 · 도구) */
+function openSettingsSection(id, direction) {
+    ctrlPreview(0);
+    if (direction != 'Back') scrollMemory.old = scrollMemory.now;
+    dom.scrollArea.scrollTop = 0;
+    settingsTitle(l.Settings[id].tt[lang]);
+    backTarget = [l.back[id]];
+    createDOM('page', l[id]);
+    dom.scrollArea.scrollTop = scrollMemory.pre;
+    if (id == 'Tool') setText('#backup .gVal', String(settings.q.backupDate));
+    resizeWindow(view);
+}
+
+/** 글꼴 · 설정 공유 화면 (글자를 넣는 화면) */
+function openTextPage(id) {
+    ctrlPreview(id == 'font' ? 1 : 0);
+    enterSubPage(id, l[l.back[id]][id].tt[lang]);
+    createDOM('page', l[id], id);
+    if (id == 'custom') document.getElementById('in_share').value = JSON.stringify(createKeys());
+    resizeWindow(view);
+}
+
+/** 탭이 있는 화면: 첫 탭을 연다 */
+function openTabbedPage(id) {
+    ctrlPreview(1);
+    if (id == 'raid') toggleRaidMode(1);
+    enterSubPage(id, l[l.back[id]][id].tt[lang]);
+    runCommand(createDOM('tab', l[id]), id);
+    resizeWindow(view);
+}
+
+/** 데이터 화면 안의 화면 (열 고르기 · 열 순서 · 기술 줄임말) */
+function openDataPage(id) {
+    if (id == 'abbset') {
+        scrollMemory.pre = scrollMemory.now;
+        dom.scrollArea.scrollTop = 0;
+        backTarget = [l.back[id], 'Back'];
+        ctrlPreview(0);
+        settingsTitle(l[l.back[id]].tab_mhh.inner[id].tt[lang]);
+        createDOM('page', l[id], id);
+        createDOM('list_remove', settings.Alias);
     } else {
-        $('.tableHeader td:first-child, .barBg').css({
-            'border-top-left-radius': parseFloat((init.q.rd_tableTL * init.Range.sizeRadiusTable) / 10) + 'rem ',
-            'border-bottom-left-radius': parseFloat((init.q.rd_tableBL * init.Range.sizeRadiusTable) / 10) + 'rem '
-        })
-        $('.tableHeader td:last-child, .barBg').css({
-            'border-top-right-radius': parseFloat((init.q.rd_tableTR * init.Range.sizeRadiusTable) / 10) + 'rem ',
-            'border-bottom-right-radius': parseFloat((init.q.rd_tableBR * init.Range.sizeRadiusTable) / 10) + 'rem '
-        })
+        scrollMemory.pre = scrollMemory.now;
+        dom.scrollArea.scrollTop = 0;
+        backTarget = [l.back[id], 'Back'];
+        ctrlPreview(1);
+        settingsTitle(l[l.back[id]].tab_general.inner[id].tt[lang]);
+        runCommand(createDOM('tab', l[id]), id);
     }
-    $('.bar, .mini div').css({
-        'border-top-left-radius': parseFloat((init.q.rd_graphTL * init.Range.sizeRadiusGraph) / 10) + 'rem ',
-        'border-top-right-radius': parseFloat((init.q.rd_graphTR * init.Range.sizeRadiusGraph) / 10) + 'rem ',
-        'border-bottom-left-radius': parseFloat((init.q.rd_graphBL * init.Range.sizeRadiusGraph) / 10) + 'rem ',
-        'border-bottom-right-radius': parseFloat((init.q.rd_graphBR * init.Range.sizeRadiusGraph) / 10) + 'rem '
-    })
-    $('nav[name=main] i, nav[name=history] i').css({
-        color: oHexColor(init.Color.accent, parseFloat(init.Range.navIcon / 100)),
-        'font-size': parseFloat(init.Range.sizeIcon / 10) + 'rem'
-    })
-    var icon = ['Capture', 'RequestEnd', 'History']
-    for (var i in icon) {
-        if (init.q['btn_' + icon[i]])
-            $('nav[name=main] div[name=' + icon[i] + ']').fadeIn(0)
-        else
-            $('nav[name=main] div[name=' + icon[i] + ']').fadeOut(0)
-    }
-    var style = 'normal'
-    if (init.q.time_italic)
-        style = 'italic'
-    else
-        style = 'normal'
-    $('[name=time]').css({
-        color: oHexColor(init.Color.accent, parseFloat(init.Range.navTime / 100)),
-        'font-family': "'" + init.q.fTime + "', 'DS-Digital', 'sans-serif'",
-        'font-size': parseFloat(init.Range.sizeTime / 10) + 'rem',
-        'font-style': style
-    })
-    if (init.Range.navTime == 0)
-        $('[name=time]').css({
-            'padding-left': 0,
-            'font-size': 0
-        })
-    else
-        $('[name=time]').css({
-            'padding-left': '1rem',
-            'font-size': parseFloat(init.Range.time / 10) + 'rem'
-        })
-    if (init.q.target_italic)
-        style = 'italic'
-    else
-        style = 'normal'
-    $('[name=target]').css({
-        color: oHexColor(init.Color.target, parseFloat(init.Range.target / 100)),
-        'font-family': "'" + init.q.fTarget + "', 'Segoe UI', 'sans-serif'",
-        'font-size': parseFloat(init.Range.sizeTarget / 10) + 'rem',
-        'font-style': style
-    })
-    if (init.q.rps_italic)
-        style = 'italic'
-    else
-        style = 'normal'
-    $('[name=rps]').css({
-        color: oHexColor(init.Color.rps, parseFloat(init.Range.rps / 100)),
-        'font-family': "'" + init.q.fRPS + "', 'Roboto Condensed', 'Segoe UI', 'sans-serif'",
-        'font-size': parseFloat(init.Range.sizeRPS / 10) + 'rem',
-        'font-style': style
-    })
-    if (init.q.act == 2) {
-        $('[name=ACT_2line]').fadeIn(0)
-        $('[name=ACT_1line]').fadeOut(0)
-        $('[name=ACT_2line] [name=target]').css({
-            'padding-bottom': parseFloat(init.Range.sizeGap / 10) + 'rem',
-            'vertical-align': 'bottom'
-        })
-        $('[name=ACT_2line] [name=rps]').css({
-            'padding-top': parseFloat(init.Range.sizeGap / 10) + 'rem',
-            'vertical-align': 'top'
-        })
-    }
-    else {
-        $('[name=ACT_2line]').fadeOut(0)
-        $('[name=ACT_1line]').fadeIn(0)
-        $('[name=ACT_1line] [name=target]').css({
-            'padding-bottom': 0,
-            'vertical-align': 'middle'
-        })
-        $('[name=ACT_1line] [name=rps]').css({
-            'padding-top': 0,
-            'vertical-align': 'middle'
-        })
-    }
-    if (init.Range.target == 0)
-        $('[name=target]').css({
-            'padding-left': 0,
-            'font-size': 0
-        })
-    else
-        $('[name=target]').css({
-            'padding-left': '1rem',
-            'font-size': parseFloat(init.Range.sizeTarget / 10) + 'rem'
-        })
-    if (init.q.boldYOU)
-        var boldYOU = 'bold'
-    else
-        var boldYOU = ''
-    if (init.q.boldOther)
-        var boldOther = 'bold'
-    else
-        var boldOther = ''
-    if (init.q.borderTextType == 'outline')
-        var btt = '-.1rem 0 #' + init.Color.tableBorderOther + ', 0 .1rem #' + init.Color.tableBorderOther + ', .1rem 0 #' + init.Color.tableBorderOther + ', 0 -.1rem #' + init.Color.tableBorderOther
-    else
-        var btt = '0 0 .3rem #' + init.Color.tableBorderOther
-    $(':not(#YOU) .tableBody td').css({
-        color: '#' + init.Color.tableOther,
-        opacity: parseFloat(init.Range.tableOther / 100),
-        'font-family': "'" + init.q.fBody + "', 'Segoe UI', 'sans-serif'",
-        'font-weight': boldOther,
-        'font-size': parseFloat(init.Range.sizeBodyText / 10) + 'rem',
-        'text-shadow': btt
-    })
-    $(':not(#YOU) .tableBody td .ex').css({
-        color: '#' + init.Color.tableExOther,
-        opacity: parseFloat(init.Range.tableOther / 100),
-        'text-shadow': btt
-    })
-    if (init.q.borderTextType == 'outline')
-        var btt = '-.1rem 0 #' + init.Color.tableBorderYOU + ', 0 .1rem #' + init.Color.tableBorderYOU + ', .1rem 0 #' + init.Color.tableBorderYOU + ', 0 -.1rem #' + init.Color.tableBorderYOU
-    else
-        var btt = '0 0 .3rem #' + init.Color.tableBorderYOU
-    $('#YOU .tableBody td, .myPet .tableBody td').css({
-        color: '#' + init.Color.tableYOU,
-        opacity: parseFloat(init.Range.tableYOU / 100),
-        'font-family': "'" + init.q.fBody + "', 'Segoe UI', 'sans-serif'",
-        'font-weight': boldYOU,
-        'font-size': parseFloat(init.Range.sizeBodyText / 10) + 'rem',
-        'text-shadow': btt
-    })
-    $('#YOU .tableBody td .ex').css({
-        color: '#' + init.Color.tableExYOU,
-        opacity: parseFloat(init.Range.tableYOU / 100),
-        'text-shadow': btt
-    })
-    $('.rName').css({
-        'font-size': parseFloat(init.Range.sizeBodyText / 10) - 0.1 + 'rem'
-    })
-    if (init.q.body_italic)
-        style = 'italic'
-    else
-        style = 'normal'
-    $(':not(#YOU).rCell').css({
-        background: oHexColor(init.Color.view24BgOther, parseFloat(init.Range.view24BgOther / 100)),
-        'border-bottom': parseFloat(init.Range.sizeLine / 10) + 'rem solid ' + oHexColor(init.Color.tableLine, parseFloat(init.Range.tableLine / 100)),
-        height: parseFloat(init.Range.size24TableHeight / 10) + 'rem',
-    })
-    $('#YOU.rCell').css({
-        background: oHexColor(init.Color.view24BgYOU, parseFloat(init.Range.view24BgYOU / 100)),
-        'border-bottom': parseFloat(init.Range.sizeLine / 10) + 'rem solid ' + oHexColor(init.Color.tableLine, parseFloat(init.Range.tableLine / 100)),
-        height: parseFloat(init.Range.size24TableHeight / 10) + 'rem',
-    })
-    $(':not(#YOU).rCell td').css({
-        'font-weight': boldOther,
-        color: '#' + init.Color.view24TableOther,
-        opacity: parseFloat(init.Range.view24TableOther / 100),
-        'font-family': "'" + init.q.fBody + "', 'Segoe UI', 'sans-serif'",
-        'font-style': style,
-        'font-size': parseFloat(init.Range.size24BodyText / 10) + 'rem',
-        'text-shadow': btt
-    })
-    $('#YOU.rCell td').css({
-        'font-weight': boldYOU,
-        color: '#' + init.Color.view24TableYOU,
-        opacity: parseFloat(init.Range.view24TableYOU / 100),
-        'font-family': "'" + init.q.fBody + "', 'Segoe UI', 'sans-serif'",
-        'font-style': style,
-        'text-shadow': btt
-    })
-    $('.rName').css({
-        'font-size': parseFloat(init.Range.size24BodyNameText / 10) + 'rem',
-    })
-    $('.rData').css({
-        'font-size': parseFloat(init.Range.size24BodyDataText / 10) + 'rem',
-    })
-    $('.rRow:first-child .rCell').css({
-        'border-top': parseFloat(init.Range.sizeLine / 10) + 'rem solid ' + oHexColor(init.Color.tableLine, parseFloat(init.Range.tableLine / 100)),
-    })
-    $('.rRow .rCell:last-child').css({
-        'border-right': parseFloat(init.Range.sizeLine / 10) + 'rem solid ' + oHexColor(init.Color.tableLine, parseFloat(init.Range.tableLine / 100)),
-    })
-    $('.rCell .rIdx').css({
-        width: parseFloat(init.Range.size24TableIdxWd / 10) + 'rem',
-        opacity: parseFloat(init.Range.bar / 100),
-    })
-    $('.rIcon, .rIcon img').css({
-        width: parseFloat(init.Range.size24BodyIcon / 10) + 'rem',
-    })
-    $('.Class img').css({
-        width: parseFloat(init.Range.sizeBodyIcon / 10) + 'rem',
-    })
-    $('.tableBody td .ex').css({
-        'font-size': parseFloat((init.Range.sizeBodyText - 1) / 10) + 'rem'
-    })
-    $('.tableHeader').css({
-        'margin': parseFloat(init.Range.sizeHdGap / 10) + 'rem 0'
-    })
-    $('.tableHeader td').css({
-        background: oHexColor(init.Color.tableHd, parseFloat(init.Range.tableHd / 100)),
-        color: oHexColor(init.Color.tableHdText, parseFloat(init.Range.tableHdText / 100)),
-        'font-family': "'" + init.q.fHd + "', 'Roboto Condensed', 'sans-serif'",
-        height: parseFloat(init.Range.sizeHd / 10) + 'rem',
-        'font-size': parseFloat(init.Range.sizeHdText / 10) + 'rem'
-    })
-    $('.tableWrap').css({
-        'border-bottom': parseFloat(init.Range.sizeLine / 10) + 'rem solid ' + oHexColor(init.Color.tableLine, parseFloat(init.Range.tableLine / 100)),
-    })
-    $('.barBg').css({
-        background: oHexColor(init.Color.tableBg, parseFloat(init.Range.tableBg / 100)),
-    })
-    $('.tableBody td:not(:last-child)').css({
-        'border-right': parseFloat(init.Range.sizeLineVer / 10) + 'rem solid ' + oHexColor(init.Color.tableLineVer, parseFloat(init.Range.tableLineVer / 100))
-    })
-    $('.tableHeader td:not(:last-child)').css({
-        'border-right': parseFloat(init.Range.sizeLineVer / 10) + 'rem solid ' + oHexColor(init.Color.tableHd, parseFloat(init.Range.tableHd / 100))
-    })
-    for (var i in l.size.tab_graph.inner) {
-        $('.' + i.split('_')[1]).css({
-            height: parseFloat(init.Range[i] / 10) + 'rem',
-            'margin-top': parseFloat((init.Range.sizeBody - init.Range[i]) / 10) + 'rem',
-            opacity: parseFloat(init.Range[i.split('_')[1]] / 100)
-        })
-    }
-    $('.tableWrap').css({
-        height: parseFloat(init.Range.sizeBody / 10) + 'rem',
-        'margin-top': parseFloat((init.Range.sizeBody - init.Range.sizeBody) / 10) + 'rem',
-    })
-    $('#HPSBody, #HPSBody_P').find('.pet, .ds, .oh').css({
-        float: init.q.bar_position
-    })
-    $('#DPSBody, #DPSBody_P').find('.pet').css({
-        float: init.q.bar_position_DPS
-    })
-    $('#DPSHeader, #DPSHeader_P').css({
-        'margin-top': parseFloat(init.Range.sizeDPSGap / 10) + 'rem',
-    })
-    $('#HPSHeader, #HPSHeader_P').css({
-        'margin-top': parseFloat(init.Range.sizeHPSGap / 10) + 'rem',
-    })
-    if (!init.q.preview24 && init.q.view24_Number != 1 && view == 'settings') {
-        var tmp = parseInt(init.Range.sizeBody) + parseInt(init.Range.sizeLine)
-        if ($('#DPSBody_P').length != 0) {
-            $('#DPSBody_P').css({
-                height: parseFloat(tmp * $('#DPSoldBody_P')[0].childElementCount / 10) + 'rem'
-            })
-            $('#HPSBody_P').css({
-                height: parseFloat(tmp * $('#HPSoldBody_P')[0].childElementCount / 10) + 'rem'
-            })
-            if ($('#DPSoldBody_P')[0].childElementCount >= init.Range.sizeDPSTable) {
-                $('#DPSBody_P').css({
-                    height: parseFloat(tmp * init.Range.sizeDPSTable / 10) + 'rem'
-                })
-            }
-            if ($('#HPSoldBody_P')[0].childElementCount >= init.Range.sizeHPSTable) {
-                $('#HPSBody_P').css({
-                    height: parseFloat(tmp * init.Range.sizeHPSTable / 10) + 'rem'
-                })
-            }
-        }
-    }
-    for (var i in init.Order) {
-        for (var j in init.Order[i]) {
-            var n = init.Order[i][j];
-            $('.' + n + '.cell').css({
-                'width': parseFloat(init.ColData[n]["width"] / 10) + 'rem',
-                'padding': '0 ' + parseFloat(init.ColData[n]["padding"] / 10) + 'rem',
-            });
-            $('.tableBody .' + n + '.cell').css({
-                'text-align': init.ColData[n]["alignBody"],
-                'font-style': style
-            });
-            if (init.q.header_italic)
-                style_header = 'italic'
-            else
-                style_header = 'normal'
-            $('.tableHeader .' + n + '.cell').css({
-                'text-align': init.ColData[n]["alignHeader"],
-                'font-style': style_header
-            });
-        }
-    }
-    $('.name.cell').css("width", "100%");
-    if (lastCombat != null && String(lastCombat.isActive) == "false") {
-        $('.Class, .rIcon').css('cursor', 'pointer')
-        $('.Class, .rIcon').on({
-            mouseover: function () {
-                if (init.q.tooltips) {
-                    $('#tooltip').html('Name<font class="ex">　❙ On / Off</font>')
-                    $('#tooltip').show().css('display', 'block')
-                }
-            },
-            mouseleave: function () {
-                $('#tooltip').hide()
-            },
-            click: function () {
-                if ($(this)[0].className == 'rIcon')
-                    $(this).parent().find('.rName').toggleClass('hidden')
-                else
-                    $(this).parent().find('.name').toggleClass('hidden')
-            }
-        });
-    } else
-        $('.Class, .rIcon').css('cursor', 'default')
-    $('.rRow .rCell').css('width', parseFloat(100 / init.Range.size24TableSlice) + '%')
-    resizeWindow(view)
+    resizeWindow(view);
 }
 
+function enterSubPage(id, title) {
+    scrollMemory.pre = scrollMemory.now;
+    dom.scrollArea.scrollTop = 0;
+    settingsTitle(title);
+    backTarget = [l.back[id], 'Back'];
+}
 
+function showTab(id, page) {
+    const flag = id.split('_')[1];
+    if (id == 'tab_graph' && page == 'color') createDOM('page', l.Graph[settings.q.palette], id);
+    else if ((id == 'tab_DPS' || id == 'tab_HPS') && page == 'order') createDOM('list_order', null, flag);
+    else {
+        createDOM('page', l[page][id].inner, id);
+        if ((id == 'tab_DPS' || id == 'tab_HPS') && page == 'format') duCheckMsg(flag, page, flag);
+    }
+}
 
+// ── 이벤트 ────────────────────────────────────────────────────
 
+/** 위쪽 막대 버튼 (첫 화면 · 전투 기록 · 설정) */
+function onNavButton(button) {
+    const nav = button.closest('nav').getAttribute('name');
+    const name = button.getAttribute('name');
+    if (name == 'More') {
+        openDropdown();
+        createDOM('dr_nav', null, nav);
+        resizeWindow(view);
+    } else if (name == 'Back') runCommand(...(nav == 'settings' ? backTarget : ['Back', 'main']));
+    else runCommand(name);
+}
+
+function onWrapClick(e) {
+    const target = e.target;
+    const navButton = target.closest('#wrap > nav .btn');
+    if (navButton) {
+        onNavButton(navButton);
+        return;
+    }
+    if (target === dom.blackBg) closeDropdown();
+    if (target.closest('.toast')) hideToast();
+    const languageLink = target.closest('#strong a[id]');
+    if (languageLink) initOverlay(languageLink.id);
+    if (target.closest('[name=swapBtn]')) toggleSwap();
+    const icon = target.closest('.Class, .rIcon');
+    if (icon && isCombatEnded()) onCombatViewClick(icon);
+    const historyRow = target.closest('#HISTORYBody .tableWrap');
+    if (historyRow) onHistoryClick(historyRow);
+    onSettingsClick(e);
+}
+
+/** 말풍선: 버튼에 올리면 하는 일을, 끝난 전투의 직업 아이콘에 올리면 이름 숨기기를 알려 준다 */
+function showTooltip(html) {
+    if (!settings.q.tooltips || html == undefined) return;
+    dom.tooltip.innerHTML = html;
+    dom.tooltip.style.display = 'block';
+}
+const hideTooltip = () => (dom.tooltip.style.display = 'none');
+
+/** 아이콘에 올렸다 뗄 때 (mouseover · mouseout은 안쪽 요소마다 생기므로 아이콘을 벗어날 때만) */
+function onIconHover(e) {
+    const icon = e.target.closest('.Class, .rIcon');
+    if (!icon || icon.contains(e.relatedTarget) || !isCombatEnded()) return;
+    if (e.type == 'mouseover') showTooltip('Name<font class="ex">　❙ On / Off</font>');
+    else hideTooltip();
+}
+
+function bindEvents() {
+    dom.wrap.addEventListener('click', onWrapClick);
+    document.documentElement.addEventListener('click', onPageClick);
+    dom.wrap.addEventListener('keydown', onSettingsKeydown);
+    dom.wrap.addEventListener('input', onSettingsInput);
+    dom.wrap.addEventListener('change', onSettingsChange);
+    dom.wrap.addEventListener('focusout', onSettingsFocusOut);
+    dom.wrap.addEventListener('mouseover', onIconHover);
+    dom.wrap.addEventListener('mouseout', onIconHover);
+    dom.scrollArea.addEventListener('scroll', () => (scrollMemory.now = dom.scrollArea.scrollTop));
+    dom.menu.addEventListener('scroll', onMenuScroll);
+
+    // 첫 화면 More에 올리면 숨겨 둔 버튼이 보인다 (전투 중에는 전투 기록 버튼은 빼고)
+    const mainButtons = qs('nav[name=main] .btn_wrap');
+    qs('nav[name=main] div[name=More]').addEventListener('mouseover', () => {
+        fadeIn(qsa(isCombatActive() ? 'div:not([name=History])' : 'div', mainButtons), FADE_MS);
+    });
+    mainButtons.addEventListener('mouseleave', () => {
+        for (const icon of qsa('div i', mainButtons)) icon.classList.remove('flash', 'animated');
+        for (const name of ['Capture', 'RequestEnd', 'History']) fadeToggle(`nav[name=main] div[name=${name}]`, settings.q['btn_' + name] == 1, FADE_MS);
+    });
+    for (const button of qsa('#wrap > nav .btn_wrap div')) {
+        button.addEventListener('mouseover', () => showTooltip(l.NAV[view]?.btn[button.getAttribute('name')]?.m[lang]));
+        button.addEventListener('mouseleave', hideTooltip);
+    }
+
+    window.addEventListener('resize', onWindowResize);
+    window.addEventListener('orientationchange', onWindowResize);
+    // 브라우저 뒤로 가기를 막는다 (모바일에서 스킨이 닫히지 않도록)
+    history.pushState(null, null, location.href);
+    window.addEventListener('popstate', () => history.go(1));
+}
+
+bindEvents();
+loadSettings();
+initOverlay();
