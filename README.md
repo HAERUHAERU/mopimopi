@@ -55,3 +55,20 @@ https://haeruhaeru.github.io/mopimopi/
 | `js/core.js` | 공용 코어와 연결, 미리보기 데이터 |
 | `css/mopimopi.css` | 모양 |
 | `shared/` | HaeruBoard에서 복사한 직업 데이터 · 아이콘 · 공용 코어 · 글꼴 |
+
+## 라이선스 · License
+
+[MIT](LICENSE). 자유롭게 쓰고 고치고 배포할 수 있습니다. 저작권 표시와 라이선스 문구만 남겨 주세요.
+You may use, modify and redistribute it freely under the [MIT License](LICENSE); please keep the copyright and license notice.
+
+다음 파일은 MIT가 아니라 각자의 라이선스를 따릅니다 · These bundled files keep their own licenses:
+
+| 파일 · File | 라이선스 · License |
+| --- | --- |
+| `js/jscolor.js` | [jscolor](https://jscolor.com) — GPL-3.0 (or jscolor's commercial license) |
+| `font/DS-DIGIB.*` | DS-Digital font by Dusit Supasawat — its author's license |
+| `shared/fonts/material-icons.*` | Apache-2.0 (`shared/fonts/LICENSE-material-icons.txt`) |
+| `shared/fonts/roboto-condensed*` | SIL Open Font License 1.1 (`shared/fonts/LICENSE-roboto-condensed.txt`) |
+
+FINAL FANTASY XIV의 이름 · 직업 아이콘 등 게임 관련 자료의 권리는 SQUARE ENIX에 있으며 MIT 라이선스 대상이 아닙니다.
+FINAL FANTASY XIV names, job icons and other game assets are © SQUARE ENIX CO., LTD. and are not covered by the MIT License.
