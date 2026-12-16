@@ -152,9 +152,29 @@ const HaeruCore = (() => {
 
   /* ---------------- 전투 값 계산 ---------------- */
 
-  /** ACT 값 → 숫자. "1,234" · "12.5%" · "---" · "∞" 등 숫자가 아니면 0 */
+  /**
+   * ACT 값 → 숫자. 숫자가 아니면("---" · "∞" 등) 0.
+   * ACT는 사용자 PC의 지역 형식으로 숫자를 쓴다: 프랑스 · 독일 등은 소수점이 쉼표라 encdps가 "72918,12"로 온다.
+   * - 쉼표와 점이 둘 다 있으면 뒤에 있는 쪽이 소수점 ("1,234.5" · "1.234,5")
+   * - 쉼표만 있으면 세 자리 묶음("1,234,567")만 천 단위, 그 밖("72918,12" · "12,5")은 소수점 (ACT 값의 소수는 두 자리까지)
+   * - 점만 둘 이상 세 자리씩 묶여 있으면("1.234.567") 천 단위, 점 하나는 소수점
+   * - 공백 · 작은따옴표(천 단위) · %는 지운다
+   * HaeruBoard shared/utils/number.ts parseActNumber와 같은 규칙 (number.parseActNumber.test.ts가 비교한다)
+   */
   const num = (value) => {
-    const n = typeof value === 'number' ? value : parseFloat(String(value).replace(/[,%]/g, ''));
+    if (typeof value === 'number') return isFinite(value) ? value : 0;
+    if (typeof value !== 'string') return 0;
+    let text = value.replace(/[\s\u00a0\u202f'%]/g, '');
+    const dot = text.lastIndexOf('.');
+    const comma = text.lastIndexOf(',');
+    if (dot >= 0 && comma >= 0) {
+      text = comma > dot ? text.replace(/\./g, '').replace(',', '.') : text.replace(/,/g, '');
+    } else if (comma >= 0) {
+      text = /^-?\d{1,3}(,\d{3})+$/.test(text) ? text.replace(/,/g, '') : text.replace(',', '.');
+    } else if (/^-?\d{1,3}(\.\d{3}){2,}$/.test(text)) {
+      text = text.replace(/\./g, '');
+    }
+    const n = parseFloat(text);
     return isFinite(n) ? n : 0;
   };
 
@@ -381,9 +401,53 @@ const HaeruCore = (() => {
     e.duration = CLOCK.formatCombatClock(clock.tick(num(e.DURATION), num(e.damage), Date.now()));
   };
 
+  /* ---------------- 사용자 지역의 숫자 표기 ---------------- */
+
+  /**
+   * 소수점 기호 ('.' 또는 ','). ACT는 사용자 PC의 지역 형식으로 숫자를 쓰므로 그 값에서 알아낸다 (encdps "72918,12" → ',').
+   * OverlayPlugin 브라우저의 언어(navigator.language)는 대부분 en-US라 지역을 알 수 없다.
+   * ACT 값에는 천 단위 기호가 없어서 소수점만 알 수 있다. 다시 열었을 때 첫 전투 전에도 쓰도록 저장해 둔다
+   */
+  const DECIMAL_MARK_KEY = 'haeru:decimalMark';
+  let decimalMark = (() => {
+    try {
+      return localStorage.getItem(DECIMAL_MARK_KEY) === ',' ? ',' : '.';
+    } catch (e) {
+      return '.';
+    }
+  })();
+  const detectDecimalMark = (data) => {
+    const e = data && data.Encounter;
+    if (!e) return;
+    for (const key of ['encdps', 'enchps', 'dps', 'hps']) {
+      const m = /\d([.,])\d{1,2}$/.exec(String(e[key] == null ? '' : e[key]));
+      if (!m) continue;
+      if (m[1] !== decimalMark) {
+        decimalMark = m[1];
+        try {
+          localStorage.setItem(DECIMAL_MARK_KEY, decimalMark);
+        } catch (err) {
+          /* 저장할 수 없으면 이번 실행에만 쓴다 */
+        }
+      }
+      return;
+    }
+  };
+
+  /**
+   * 점 소수점 숫자 글자("72918.12" · 72918)를 사용자 지역 표기로: 소수점이 '.'이면 "72,918.12",
+   * ','이면 천 단위를 좁은 공백으로 "72 918,12" (프랑스식 · 국제 표준. 독일식과 구분할 정보가 없어 둘 다 읽을 수 있는 공백을 쓴다)
+   */
+  const localNumber = (value) => {
+    const [whole, frac] = String(value).split('.');
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, decimalMark === ',' ? '\u202f' : ',');
+    return frac == null ? grouped : grouped + decimalMark + frac;
+  };
+
   /** OverlayPlugin 이벤트를 받기 시작한다. onCombatData(data)는 CombatData마다 불린다 */
   const start = (onCombatData) => {
     const handle = (data) => {
+      detectDecimalMark(data);
       smoothDuration(data);
       onCombatData(data);
     };
@@ -431,6 +495,9 @@ const HaeruCore = (() => {
     analyze,
     num,
     fixed,
+    localNumber,
+    /** 지금 소수점 기호 ('.' · ',') */
+    decimalMark: () => decimalMark,
     combatKey,
     snapPx,
     snapRem,
