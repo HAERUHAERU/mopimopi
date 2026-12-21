@@ -7,6 +7,17 @@ Almost everything can be changed in the settings, so you can style the DPS and H
 
 > 🚀 Need more features? Try Haeru's **[HaeruBoard](https://github.com/HAERUHAERU/HaeruBoard)** overlay skin.
 
+## Features
+
+- **Data**: which columns to show and in what order, role filters, number format (integer, decimals, units), name display, short skill names for MaxHit
+- **Design**: fonts, colors, opacity, sizes, per-column alignment, padding and width, corners, bar style and animation
+- **Raid mode**: switches to a 24-player table when there are many people
+- **History, capture and end encounter** buttons
+- **Overlay**: resolution, standby mode (auto hide), hide notice, background image
+- **Tools**: backup, restore and reset, and sharing your settings with others as text
+- 8 languages: 한국어 · 日本語 · English · Deutsch · Français · 简体中文 · 繁體中文 · Español
+- Settings are saved in the browser (`localStorage`)
+
 ## Installation
 
 You need [OverlayPlugin](https://github.com/OverlayPlugin/OverlayPlugin) installed in ACT. OverlayPlugin includes a MopiMopi preset, so you don't have to enter the address yourself.
@@ -22,39 +33,37 @@ To add it without the preset, choose **Custom** as the preset and **MiniParse** 
 https://haeruhaeru.github.io/mopimopi/
 ```
 
+### In OverlayPlugin: when `?HOST_PORT=ws://127.0.0.1/fake/` is added to the URL
+
+When **This is an overlay that requires ACTWebSocket** is checked in the OverlayPlugin overlay settings (the MopiMopi preset checks it for you), OverlayPlugin adds this to the URL by itself. It's how OverlayPlugin passes the data, so this is normal.
+
+- You don't need to do anything. Leave it as it is.
+- Don't replace it with an address from "Outside OverlayPlugin" below. That part is for people who use the skin outside ACT.
+
+### Outside OverlayPlugin: add a WebSocket address yourself
+
+This only applies when you open the skin somewhere other than an ACT OverlayPlugin overlay (IINACT, Browsingway, a regular browser and so on). Add the address of the WebSocket server that sends the data. Pick the one that matches your server:
+
+| Add to the URL | When |
+| --- | --- |
+| `?OVERLAY_WS=ws://127.0.0.1:10501/ws` | OverlayPlugin WSServer protocol (IINACT supports it too) |
+| `?HOST_PORT=ws://127.0.0.1:10501` | Old ACTWebSocket protocol |
+
+```
+https://haeruhaeru.github.io/mopimopi/?OVERLAY_WS=ws://127.0.0.1:10501/ws
+```
+
+Change the server address and port (`10501`) to match your server's settings.
+
 ## If the screen looks wrong after an update
 
 If the overlay looks blank or broken right after an update, press **Reload overlay** in the OverlayPlugin overlay settings or restart ACT. Your saved settings are kept.
-
-## Features
-
-- **Data**: which columns to show and in what order, role filters, number format (integer, decimals, units), name display, short skill names for MaxHit
-- **Design**: fonts, colors, opacity, sizes, per-column alignment, padding and width, corners, bar style and animation
-- **Raid mode**: switches to a 24-player table when there are many people
-- **History, capture and end encounter** buttons
-- **Overlay**: resolution, standby mode (auto hide), hide notice, background image
-- **Tools**: backup, restore and reset, and sharing your settings with others as text
-- 8 languages: 한국어 · 日本語 · English · Deutsch · Français · 简体中文 · 繁體中文 · Español
-- Settings are saved in the browser (`localStorage`)
 
 ## Maintenance
 
 - Jobs, colors, icons, the calculation code and fonts (`shared/`) are generated in HaeruBoard and copied here. Don't edit them here; run `pnpm skins:sync` in HaeruBoard.
 - When deploying, change every `?v=` date (`YYYY-MM-DD`) in `index.html` to that day. The version shown in the skin comes from this value, and it keeps old cached files from mixing with new ones.
 - Plain HTML and JavaScript deployed as-is, with no build step (no jQuery). Only syntax that runs in OverlayPlugin's built-in browser (Chromium 95) is used.
-
-| File | Purpose |
-| --- | --- |
-| `js/ui.js` | App frame: saving and loading settings, menus, screen switching, window size |
-| `js/process.js` | Draws the combat table, 24-player table and history |
-| `js/theme.js` | Turns your colors and sizes into one stylesheet |
-| `js/settings.js` | Settings screen (lists, tabs, dropdowns, preview, sharing) |
-| `js/dom.js` | Small screen helpers (select, show and hide) |
-| `js/init.js` | Default settings |
-| `js/lang.js` · `js/dic.js` | Menu definitions and text (8 languages) |
-| `js/core.js` | Connection to the shared core, preview data |
-| `css/mopimopi.css` | Styles |
-| `shared/` | Job data, icons, shared core and fonts copied from HaeruBoard |
 
 ## License
 

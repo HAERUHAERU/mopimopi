@@ -52,7 +52,7 @@ const PREVIEW_LOG = {
         "Last30DPS": "",
         "Last60DPS": "",
         "Last180DPS": "",
-        "CurrentZoneName": "HAERU",
+        "CurrentZoneName": "Sample Zone",
         "overHeal": "0"
     },
     "Combatant": {

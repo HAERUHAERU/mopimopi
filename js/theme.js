@@ -1,6 +1,6 @@
 // 디자인 설정을 화면에 입힌다 (ui).
 // 옛 코드는 부를 때마다 요소 수백 개에 인라인 스타일을 다시 썼다. 지금은 설정 값으로 스타일시트 하나를 만들어
-// 글자가 바뀌었을 때만 갈아 끼운다. 규칙마다 !important를 붙여 옛 인라인 스타일처럼 mopimopi.css보다 앞선다.
+// 글자가 바뀌었을 때만 갈아 끼운다. 규칙마다 !important를 붙여 옛 인라인 스타일처럼 style.css보다 앞선다.
 // 규칙 순서와 선택자는 옛 ui()의 순서 그대로다 (뒤 규칙이 앞 규칙을 덮는 곳이 있다)
 
 const themeStyle = document.head.appendChild(document.createElement('style'));

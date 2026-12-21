@@ -42,10 +42,11 @@ function showCombatView() {
     firstCombat = true;
 }
 
-/** 전투 하나를 화면에 그린다. 미리보기 데이터(zone HAERU)는 설정 화면의 미리보기 표에 그린다 */
+/** 전투 하나를 화면에 그린다. 미리보기 기록(previewDPS · previewHPS)은 설정 화면의 미리보기 표에 그린다 */
 function update(dps, hps) {
     lastRendered = [dps, hps];
-    tableSuffix = dps.zone == 'HAERU' ? '_P' : '';
+    // 설정 화면은 미리보기 기록(previewDPS · previewHPS)으로 부른다: 그때만 미리보기 칸에 그린다
+    tableSuffix = dps === previewDPS ? '_P' : '';
     mergePets(dps, hps, settings.q.pets != 0);
     // 헤더는 그리는 쪽에만: 미리보기 데이터는 설정 화면 미리보기의 헤더, 실제 전투는 홈 헤더 (홈 헤더에 목업 값이 남지 않게)
     const header = tableSuffix ? dom.previewArea : qs('#wrap > nav[name=main]');
