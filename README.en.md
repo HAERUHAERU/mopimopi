@@ -46,18 +46,20 @@ When **This is an overlay that requires ACTWebSocket** is checked in the Overlay
 
 ### Outside OverlayPlugin: add a WebSocket address yourself
 
-This only applies when you open the skin somewhere other than an ACT OverlayPlugin overlay (IINACT, Browsingway, a regular browser and so on). Add the address of the WebSocket server that sends the data. Pick the one that matches your server:
+This only applies when you open the skin somewhere other than an ACT OverlayPlugin overlay (Browsingway, OBS, a regular browser and so on). Add the WebSocket address of the program that sends the data to the end of the skin's URL.
 
-| Add to the URL | When |
+| Program sending the data | Add to the URL |
 | --- | --- |
-| `?OVERLAY_WS=ws://127.0.0.1:10501/ws` | OverlayPlugin WSServer protocol (IINACT supports it too) |
-| `?HOST_PORT=ws://127.0.0.1:10501` | Old ACTWebSocket protocol |
+| ACT OverlayPlugin's **WSServer** | Copy the address shown after you start the server in the WSServer tab (e.g. `?HOST_PORT=ws://127.0.0.1:10501/`) |
+| IINACT | `?HOST_PORT=ws://127.0.0.1:10501` |
 
 ```
-https://haeruhaeru.github.io/mopimopi/?OVERLAY_WS=ws://127.0.0.1:10501/ws
+https://haeruhaeru.github.io/mopimopi/?HOST_PORT=ws://127.0.0.1:10501
 ```
 
-Change the server address and port (`10501`) to match your server's settings.
+- Both address forms work: `?HOST_PORT=ws://…` (old ACTWebSocket protocol) and `?OVERLAY_WS=ws://…/ws` (OverlayPlugin protocol). If you already use one, keep it.
+- Change the port (`10501`) to match your server. If SSL is on in WSServer, use `wss://` instead of `ws://`.
+- The data stays on your own PC (`127.0.0.1`).
 
 ## If the screen looks wrong after an update
 

@@ -48,18 +48,20 @@ OverlayPlugin 오버레이 설정의 **오버레이를 ACTWebSocket으로 연결
 
 ### OverlayPlugin 밖에서 쓸 때: 웹소켓 주소 직접 붙이기
 
-ACT의 OverlayPlugin 오버레이가 아닌 곳(IINACT · Browsingway, 일반 브라우저 등)에서 열 때만 해당합니다. 주소 뒤에 데이터를 보내 주는 웹소켓 서버 주소를 붙이세요. 서버가 쓰는 방식에 맞춰 하나만 고릅니다.
+ACT의 OverlayPlugin 오버레이가 아닌 곳(Browsingway · OBS · 일반 브라우저 등)에서 열 때만 해당합니다. 데이터를 보내 주는 프로그램의 웹소켓 주소를 스킨 주소 뒤에 붙이세요.
 
-| 주소 뒤에 붙일 것 | 쓰는 경우 |
+| 데이터를 보내는 프로그램 | 주소 뒤에 붙일 것 |
 | --- | --- |
-| `?OVERLAY_WS=ws://127.0.0.1:10501/ws` | OverlayPlugin WSServer 방식 (IINACT도 지원) |
-| `?HOST_PORT=ws://127.0.0.1:10501` | 예전 ACTWebSocket 방식 |
+| ACT OverlayPlugin의 **WSServer** | WSServer 탭에서 서버를 시작하면 나오는 주소를 그대로 복사 (예: `?HOST_PORT=ws://127.0.0.1:10501/`) |
+| IINACT | `?HOST_PORT=ws://127.0.0.1:10501` |
 
 ```
-https://haeruhaeru.github.io/mopimopi/?OVERLAY_WS=ws://127.0.0.1:10501/ws
+https://haeruhaeru.github.io/mopimopi/?HOST_PORT=ws://127.0.0.1:10501
 ```
 
-서버 주소와 포트(`10501`)는 쓰는 서버 설정에 맞춰 바꾸세요.
+- 주소는 두 가지 모양이 모두 됩니다. `?HOST_PORT=ws://…`(예전 ACTWebSocket 방식)와 `?OVERLAY_WS=ws://…/ws`(OverlayPlugin 방식) 중 이미 쓰고 있는 것을 그대로 쓰면 됩니다.
+- 포트(`10501`)는 서버 설정에 맞춰 바꾸세요. WSServer에서 SSL을 켰다면 `ws://` 대신 `wss://`입니다.
+- 데이터는 내 컴퓨터(`127.0.0.1`) 안에서만 오갑니다.
 
 ## 업데이트 후 화면이 이상하면
 
