@@ -83,8 +83,9 @@ function mergePets(dps, hps, merge) {
         dps.DetachPets();
         hps.DetachPets();
     }
-    dps.resort(merge ? 'mergedDamage' : 'damage', 1);
-    hps.resort(merge ? 'mergedHealed' : 'healed', 1);
+    // 합산 여부는 AttachPets · DetachPets가 encdps · enchps에 넣는다
+    dps.resort('encdps', 1);
+    hps.resort('enchps', 1);
 }
 
 /** 위쪽 요약 줄: Total DPS · HPS, 내 DPS · HPS, 순위, 가장 센 공격(MaxHit) 또는 회복(MaxHeal) */

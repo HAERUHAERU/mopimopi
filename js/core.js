@@ -104,8 +104,15 @@ class Person {
     }
 }
 
-/** 정렬 기준: 회복 표는 회복량, 그 밖은 피해량 (소환수 합산 여부는 merged* 값에 이미 들어 있다) */
-const sortField = (key) => (/heal|hps/i.test(String(key)) ? 'mergedHealed' : 'mergedDamage');
+/**
+ * 정렬 기준: 회복 표는 HPS, 그 밖은 DPS (해루스킨 · HaeruBoard와 같다).
+ * 피해량 · 회복량으로 정렬하면 ACT가 보낸 두 값이 한 장면 안에서 살짝 어긋날 때(값이 붙어 있을 때) 보이는 DPS · HPS 순서가 뒤집힌다.
+ * 소환수 합산 여부는 applyStats가 넣은 encdps · enchps에 이미 들어 있다
+ */
+const isHealKey = (key) => /heal|hps/i.test(String(key));
+const sortField = (key) => (isHealKey(key) ? 'enchps' : 'encdps');
+/** 막대 길이의 기준(가장 긴 막대): 피해량 · 회복량 (drawBars가 이 값으로 나눈다) */
+const barField = (key) => (isHealKey(key) ? 'mergedHealed' : 'mergedDamage');
 
 /** 전투 하나. Combatant[이름]: Person (정렬된 순서), persons는 같은 것 */
 class Combatant {
@@ -142,6 +149,7 @@ class Combatant {
 
     sort() {
         const field = sortField(this.sortkey);
+        const bar = barField(this.sortkey);
         const list = Object.keys(this.Combatant).map((key) => this.Combatant[key]);
         // 소환수 합산을 켜면 소환수는 주인에게 합쳐져 있으므로 표에서 숨긴다
         for (const p of list) p.visible = !(p.isPet && this.summonerMerge);
@@ -149,7 +157,7 @@ class Combatant {
         let max = 0;
         for (const p of list) {
             if (this.summonerMerge && p.Job == HaeruCore.PET) continue;
-            if (max < p[field]) max = p[field];
+            if (max < p[bar]) max = p[bar];
         }
         this.maxdamage = max;
         this.maxValue = max;

@@ -26,8 +26,6 @@ ACT에 [OverlayPlugin](https://github.com/OverlayPlugin/OverlayPlugin)이 설치
 https://haeruhaeru.github.io/mopimopi/
 ```
 
-모피모피는 OverlayPlugin에서만 동작합니다. 따로 설치하는 ACTWebSocket 플러그인은 지원하지 않습니다.
-
 ## 업데이트 후 화면이 이상하면
 
 업데이트 직후 화면이 비거나 깨져 보이면 OverlayPlugin 오버레이 설정의 **새로고침** 버튼을 누르거나 ACT를 다시 켜 주세요. 저장한 설정은 그대로 남아 있습니다.

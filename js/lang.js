@@ -34,6 +34,16 @@ l = {
         },
         tip: perLang((code) => '[OFFICIAL] ' + versionText(code) + (code == 'KR' ? ' / 해루@모그리' : ' / HAERU@Moogle (KR)')),
         update: noticeRows([
+            ['2026-12-21', {
+                KR: 'IINACT · Browsingway 등에서 쓰던 ACTWebSocket 주소(?HOST_PORT=)로 다시 연결되도록 복구 (GitHub @MikeyyMC · @darkseer54 님 제보)',
+                JP: 'IINACT・Browsingwayなどで使われていたACTWebSocketのアドレス（?HOST_PORT=）で再び接続できるよう復旧（GitHub @MikeyyMC・@darkseer54 さんの報告）',
+                EN: 'Restored connecting through ACTWebSocket addresses (?HOST_PORT=) used with IINACT, Browsingway and others (reported by @MikeyyMC and @darkseer54 on GitHub)',
+                FR: 'Rétablissement de la connexion via les adresses ACTWebSocket (?HOST_PORT=) utilisées avec IINACT, Browsingway, etc. (signalé par @MikeyyMC et @darkseer54 sur GitHub)',
+                DE: 'Verbindung über ACTWebSocket-Adressen (?HOST_PORT=), wie sie IINACT, Browsingway u. a. verwenden, funktioniert wieder (gemeldet von @MikeyyMC und @darkseer54 auf GitHub)',
+                CN: '恢复通过 IINACT、Browsingway 等使用的 ACTWebSocket 地址（?HOST_PORT=）连接（由 GitHub 用户 @MikeyyMC 和 @darkseer54 报告）',
+                ES: 'Restaurada la conexión mediante direcciones ACTWebSocket (?HOST_PORT=) usadas con IINACT, Browsingway y otros (reportado por @MikeyyMC y @darkseer54 en GitHub)',
+                TW: '恢復透過 IINACT、Browsingway 等使用的 ACTWebSocket 位址（?HOST_PORT=）連線（由 GitHub 使用者 @MikeyyMC 與 @darkseer54 回報）',
+            }],
             ['2026-12-15', {
                 KR: '적 · NPC(예: Omega Jammer)가 DPS로 표시되던 문제 수정 (GitHub @MiguelArieiro 님 제보)',
                 JP: '敵・NPC（例：Omega Jammer）がDPSとして表示される問題を修正（GitHub @MiguelArieiro さんの報告）',

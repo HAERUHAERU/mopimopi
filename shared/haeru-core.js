@@ -365,23 +365,85 @@ const HaeruCore = (() => {
   /* ---------------- OverlayPlugin ---------------- */
 
   /**
-   * OverlayPlugin의 "ACTWebSocket 호환" 옵션 (OverlayPlugin의 MopiMopi 프리셋이 켠다).
-   * 켜져 있으면 주소에 HOST_PORT=ws://127.0.0.1/fake/가 붙고, 이벤트는 addOverlayListener로 오지 않고
-   * 페이지가 연 가짜 웹소켓으로만 { type: 'broadcast', msgtype, msg } 모양으로 온다 (OverlayPlugin MiniParseOverlay.cs)
+   * 예전 ACTWebSocket 방식 주소 (?HOST_PORT=). 두 가지 경우가 있다.
+   * - OverlayPlugin의 "ACTWebSocket 호환" 옵션 (OverlayPlugin의 MopiMopi 프리셋이 켠다): HOST_PORT=ws://127.0.0.1/fake/가 붙고,
+   *   이벤트는 addOverlayListener로 오지 않고 페이지가 연 가짜 웹소켓으로만 온다 (OverlayPlugin MiniParseOverlay.cs).
+   *   이 주소는 그대로 연다.
+   * - 진짜 ACTWebSocket 서버 (IINACT · Browsingway 등이 HOST_PORT=ws://127.0.0.1:10501처럼 붙인다):
+   *   예전 스킨처럼 주소 뒤에 /MiniParse를 붙여 열고, 끊기면 5초 뒤 다시 연다.
+   * 메시지는 둘 다 { type: 'broadcast', msgtype, msg } 모양이다
    */
-  const ACTWS_SHIM = /[?&]HOST_PORT=ws:\/\/127\.0\.0\.1\/fake\//;
-  const listenActwsShim = (onCombatData) => {
-    const ws = new WebSocket('ws://127.0.0.1/fake/');
-    ws.onmessage = (e) => {
-      let m;
+  const ACTWS_FAKE = 'ws://127.0.0.1/fake/';
+  const LEGACY_RECONNECT_MS = 5000;
+
+  /** 주소의 HOST_PORT로 열 웹소켓 주소와 종류. 없으면 null */
+  const legacySocketTarget = (href) => {
+    const m = /[?&]HOST_PORT=([^&#]*)/.exec(href || '');
+    if (!m) return null;
+    let host;
+    try {
+      host = decodeURIComponent(m[1]).trim();
+    } catch {
+      return null;
+    }
+    if (!host) return null;
+    if (host === ACTWS_FAKE) return { url: ACTWS_FAKE, fake: true };
+    // OVERLAY_WS가 있으면 OverlayPlugin 방식으로 받는다 (같은 데이터를 두 번 받지 않게)
+    if (/[?&]OVERLAY_WS=/.test(href)) return null;
+    host = host.replace(/\/+$/, '');
+    return { url: (/^wss?:\/\//i.test(host) ? host : 'ws://' + host) + '/MiniParse', fake: false };
+  };
+
+  /**
+   * HOST_PORT 웹소켓으로 이벤트를 받는다. 돌려준 함수를 부르면 닫고 다시 열지 않는다
+   * (OverlayPlugin 쪽에서 데이터가 오면 그쪽만 쓴다)
+   */
+  const listenLegacySocket = (target, onCombatData) => {
+    let ws = null;
+    let stopped = false;
+    let retry = null;
+    const open = () => {
+      if (stopped) return;
       try {
-        m = JSON.parse(e.data);
+        ws = new WebSocket(target.url);
       } catch {
+        ws = null;
+        if (!target.fake) retry = setTimeout(open, LEGACY_RECONNECT_MS);
         return;
       }
-      if (!m || m.type !== 'broadcast' || !m.msg) return;
-      if (m.msgtype === 'CombatData') onCombatData(m.msg);
-      else if (m.msgtype === 'SendCharName' && typeof m.msg.charName === 'string') myName = m.msg.charName;
+      ws.onmessage = (e) => {
+        // ACTWebSocket 서버의 연결 확인: 같은 글자로 답한다
+        if (e.data === '.') {
+          try {
+            ws.send('.');
+          } catch {
+            /* 닫히는 중 */
+          }
+          return;
+        }
+        let m;
+        try {
+          m = JSON.parse(e.data);
+        } catch {
+          return;
+        }
+        if (!m || m.type !== 'broadcast' || !m.msg) return;
+        if (m.msgtype === 'CombatData') onCombatData(m.msg);
+        else if (m.msgtype === 'SendCharName' && typeof m.msg.charName === 'string') myName = m.msg.charName;
+      };
+      ws.onclose = () => {
+        ws = null;
+        if (!stopped && !target.fake) retry = setTimeout(open, LEGACY_RECONNECT_MS);
+      };
+      ws.onerror = () => {
+        if (ws) ws.close();
+      };
+    };
+    open();
+    return () => {
+      stopped = true;
+      clearTimeout(retry);
+      if (ws) ws.close();
     };
   };
 
@@ -454,9 +516,14 @@ const HaeruCore = (() => {
     addOverlayListener('ChangePrimaryPlayer', (e) => {
       if (e && typeof e.charName === 'string') myName = e.charName;
     });
-    addOverlayListener('CombatData', handle);
+    const legacy = legacySocketTarget(window.location && window.location.href);
+    const stopLegacy = legacy ? listenLegacySocket(legacy, handle) : null;
+    addOverlayListener('CombatData', (data) => {
+      // OverlayPlugin 쪽에서 데이터가 오면 진짜 ACTWebSocket 연결은 닫는다 (ACT 창 안에서 HOST_PORT도 붙어 있을 때 두 번 받지 않게)
+      if (stopLegacy && !legacy.fake) stopLegacy();
+      handle(data);
+    });
     startOverlayEvents();
-    if (ACTWS_SHIM.test((window.location && window.location.href) || '')) listenActwsShim(handle);
   };
 
   /**

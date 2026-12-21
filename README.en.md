@@ -22,8 +22,6 @@ To add it without the preset, choose **Custom** as the preset and **MiniParse** 
 https://haeruhaeru.github.io/mopimopi/
 ```
 
-MopiMopi works with OverlayPlugin only. The standalone ACTWebSocket plugin is not supported.
-
 ## If the screen looks wrong after an update
 
 If the overlay looks blank or broken right after an update, press **Reload overlay** in the OverlayPlugin overlay settings or restart ACT. Your saved settings are kept.
