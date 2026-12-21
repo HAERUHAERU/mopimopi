@@ -1,8 +1,8 @@
 # MopiMopi
 
-<img alt="image" src="https://github.com/user-attachments/assets/ed545e52-baf8-4f54-8e8b-d6e92f4cd976" />
-
 **한국어** | [English](./README.en.md)
+
+<img alt="image" src="https://github.com/user-attachments/assets/ed545e52-baf8-4f54-8e8b-d6e92f4cd976" />
 
 파이널판타지 14용 ACT OverlayPlugin 미터기 스킨입니다.
 DPS · HPS 표를 원하는 대로 꾸며 쓸 수 있게, 거의 모든 것을 설정으로 바꿀 수 있어요.
@@ -36,6 +36,8 @@ ACT에 [OverlayPlugin](https://github.com/OverlayPlugin/OverlayPlugin)이 설치
 ```
 https://haeruhaeru.github.io/mopimopi/
 ```
+
+## 웹소켓으로 사용하는 방법
 
 ### OverlayPlugin에서 쓸 때: 주소 뒤에 `?HOST_PORT=ws://127.0.0.1/fake/`가 붙는 경우
 

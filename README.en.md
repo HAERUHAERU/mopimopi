@@ -2,6 +2,8 @@
 
 [한국어](./README.md) | **English**
 
+<img alt="image" src="https://github.com/user-attachments/assets/ed545e52-baf8-4f54-8e8b-d6e92f4cd976" />
+
 A meter skin for ACT OverlayPlugin in Final Fantasy XIV.
 Almost everything can be changed in the settings, so you can style the DPS and HPS tables the way you like.
 
@@ -32,6 +34,8 @@ To add it without the preset, choose **Custom** as the preset and **MiniParse** 
 ```
 https://haeruhaeru.github.io/mopimopi/
 ```
+
+## Using it with WebSocket
 
 ### In OverlayPlugin: when `?HOST_PORT=ws://127.0.0.1/fake/` is added to the URL
 
