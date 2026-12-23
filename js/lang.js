@@ -34,6 +34,16 @@ l = {
         },
         tip: perLang((code) => '[OFFICIAL] ' + versionText(code) + (code == 'KR' ? ' / 해루@모그리' : ' / HAERU@Moogle (KR)')),
         update: noticeRows([
+            ['2026-12-23', {
+                KR: '직업 색 기본값을 FFLogs 글자색에 맞춤: 현자 · 마수조련사 · 청마도사 · 리미트 브레이크. 이미 쓰던 색은 그대로이며, 설정에서 색을 초기화하면 새 색이 적용됩니다',
+                JP: 'ジョブ色の初期値をFFLogsの文字色に合わせました：賢者・魔獣使い・青魔道士・リミットブレイク。これまでの色はそのままで、設定で色をリセットすると新しい色になります',
+                EN: 'Default job colors now match FFLogs text colors: Sage, Beastmaster, Blue Mage and Limit Break. Your current colors stay as they are; reset colors in Settings to use the new ones',
+                FR: 'Les couleurs de job par défaut suivent désormais les couleurs de texte de FFLogs : Sage, Dresseur, Mage bleu et Transcendance. Vos couleurs actuelles restent inchangées ; réinitialisez les couleurs dans les Paramètres pour utiliser les nouvelles',
+                DE: 'Standard-Jobfarben entsprechen jetzt den Textfarben von FFLogs: Weiser, Bestienbändiger, Blaumagier und Limitrausch. Deine bisherigen Farben bleiben erhalten; setze die Farben in den Einstellungen zurück, um die neuen zu verwenden',
+                CN: '职业颜色默认值改为与 FFLogs 文字颜色一致：贤者、驯兽师、青魔法师、极限技。已在使用的颜色保持不变，在设置中重置颜色后即可使用新颜色',
+                ES: 'Los colores de trabajo predeterminados ahora coinciden con los colores de texto de FFLogs: Sage, Beastmaster, Blue Mage y Limit Break. Tus colores actuales no cambian; restablece los colores en Ajustes para usar los nuevos',
+                TW: '職業顏色預設值改為與 FFLogs 文字顏色一致：賢者、馴獸師、青魔法師、極限技。已在使用的顏色維持不變，在設定中重設顏色後即可使用新顏色',
+            }],
             ['2026-12-21', {
                 KR: 'IINACT · Browsingway 등에서 쓰던 ACTWebSocket 주소(?HOST_PORT=)로 다시 연결되도록 복구 (GitHub @MikeyyMC · @darkseer54 님 제보)',
                 JP: 'IINACT・Browsingwayなどで使われていたACTWebSocketのアドレス（?HOST_PORT=）で再び接続できるよう復旧（GitHub @MikeyyMC・@darkseer54 さんの報告）',

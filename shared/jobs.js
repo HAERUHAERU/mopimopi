@@ -110,7 +110,7 @@ const HAERU_JOBS = {
     },
     "role": "HEALER",
     "range": "HEALER",
-    "color": "#90b0ff"
+    "color": "#80a0f0"
   },
   "MNK": {
     "name": {
@@ -208,7 +208,7 @@ const HAERU_JOBS = {
     },
     "role": "DPS",
     "range": "MELEE",
-    "color": "#888b77",
+    "color": "#91d8e0",
     "limited": true
   },
   "BRD": {
@@ -321,7 +321,7 @@ const HAERU_JOBS = {
     },
     "role": "DPS",
     "range": "MAGICAL_RANGED",
-    "color": "#183d9a",
+    "color": "#2459ff",
     "limited": true
   },
   "GLA": {
@@ -639,7 +639,7 @@ const HAERU_JOBS = {
     },
     "role": "ETC",
     "range": "ETC",
-    "color": "#FFBB00"
+    "color": "#2599be"
   },
   "CBO": {
     "name": {
