@@ -171,7 +171,7 @@ const HaeruCore = (() => {
       text = comma > dot ? text.replace(/\./g, '').replace(',', '.') : text.replace(/,/g, '');
     } else if (comma >= 0) {
       text = /^-?\d{1,3}(,\d{3})+$/.test(text) ? text.replace(/,/g, '') : text.replace(',', '.');
-    } else if (/^-?\d{1,3}(\.\d{3}){2,}$/.test(text)) {
+    } else if (/^-?\d{1,3}(\.\d{3})+$/.test(text)) {
       text = text.replace(/\./g, '');
     }
     const n = parseFloat(text);

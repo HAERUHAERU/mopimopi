@@ -34,6 +34,16 @@ l = {
         },
         tip: perLang((code) => '[OFFICIAL] ' + versionText(code) + (code == 'KR' ? ' / 해루@모그리' : ' / HAERU@Moogle (KR)')),
         update: noticeRows([
+            ['2026-12-26', {
+                KR: '점을 천 단위로 쓰는 지역(독일 · 이탈리아 등)에서 ACT 천 단위 표시를 켜면 받은 피해 · 회복량 등이 잘못 보이던 문제 수정 (예: 123.456 → 123으로 보임)',
+                JP: '桁区切りに点を使う地域（ドイツ・イタリアなど）でACTの桁区切り表示をオンにすると、被ダメージ・回復量などが正しく表示されない問題を修正（例：123.456 が 123 と表示）',
+                EN: 'Fixed damage taken, healing and similar values showing wrong in regions that use a dot as the thousands separator (Germany, Italy, etc.) when ACT shows thousands separators (e.g. 123.456 showed as 123)',
+                FR: 'Correction des dégâts subis, soins et valeurs similaires mal affichés dans les régions qui utilisent le point comme séparateur de milliers (Allemagne, Italie, etc.) lorsque ACT affiche les séparateurs (ex. 123.456 affiché 123)',
+                DE: 'Erlittener Schaden, Heilung und ähnliche Werte werden in Regionen mit Punkt als Tausendertrennzeichen (Deutschland, Italien usw.) wieder richtig angezeigt, wenn ACT Tausendertrennzeichen anzeigt (z. B. wurde 123.456 als 123 angezeigt)',
+                CN: '修复在以点作为千位分隔符的地区（德国、意大利等）开启 ACT 千位分隔显示时，承受伤害、治疗量等显示错误的问题（例：123.456 显示为 123）',
+                ES: 'Corregidos el daño recibido, la curación y valores similares que se mostraban mal en regiones que usan el punto como separador de miles (Alemania, Italia, etc.) cuando ACT muestra separadores de miles (p. ej. 123.456 se mostraba como 123)',
+                TW: '修正在以點作為千位分隔符號的地區（德國、義大利等）開啟 ACT 千位分隔顯示時，承受傷害、治療量等顯示錯誤的問題（例：123.456 顯示為 123）',
+            }],
             ['2026-12-23', {
                 KR: '직업 색 기본값을 FFLogs 글자색에 맞춤: 현자 · 마수조련사 · 청마도사 · 리미트 브레이크. 이미 쓰던 색은 그대로이며, 설정에서 색을 초기화하면 새 색이 적용됩니다',
                 JP: 'ジョブ色の初期値をFFLogsの文字色に合わせました：賢者・魔獣使い・青魔道士・リミットブレイク。これまでの色はそのままで、設定で色をリセットすると新しい色になります',
